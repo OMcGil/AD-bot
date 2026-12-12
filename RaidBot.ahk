@@ -71,7 +71,7 @@ GateHash(s) {                            ; FNV-1a 32-bit of the code (lower case
         h := ((h ^ Ord(c)) * 0x01000193) & 0xFFFFFFFF
     return Format("{:08x}", h)
 }
-RaidLocked(k) => false && GATE_HASH != "" && InStr(GATED_RAIDS, " " k " ") && IniRead(INI, "unlock", GATE_ID, "") != GATE_HASH
+RaidLocked(k) => GATE_HASH != "" && InStr(GATED_RAIDS, " " k " ") && IniRead(INI, "unlock", GATE_ID, "") != GATE_HASH
 ; dungeon (experimental): found in the Create list by name, like a raid without a picture
 DUNGEON := ["", 0, "Giant Dimension", "i)Giant"]
 ; the plain Dimensions to pick (11.11, cards read from the Create list): title, OCR pattern. Only Giant has a built-in run; every other one

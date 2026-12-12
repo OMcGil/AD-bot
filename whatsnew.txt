@@ -1,2 +1,2 @@
 version 0.4.5d
-~ Subscribe card | Subscribed but not seen (Opera GX and other browsers that need the screen picture): the bot no longer reads its own card text over the channel page
+~ Bot interface | Fixed a few small interface bugs
