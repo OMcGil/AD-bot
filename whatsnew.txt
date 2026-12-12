@@ -1,4 +1,2 @@
-version 0.4.5c
-~ Subscribe card | Checks the channel page from the start - opening the channel in your own browser works too, not only with the button
-~ Send_Report | The report now always has the Subscribe check and Setup check pictures (they were often left out)
-! Infinity / Dimension | The bot no longer hangs at 'looking for Infinite Mode in the list' after PLAY - it opens the DIMENSION card again (the last build took the modes menu for the Create tab)
+version 0.4.5d
+~ Subscribe card | Subscribed but not seen (Opera GX and other browsers that need the screen picture): the bot no longer reads its own card text over the channel page

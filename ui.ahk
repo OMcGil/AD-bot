@@ -5,7 +5,7 @@
 ; If a font is not installed, put its .ttf files into the fonts\ folder next to the script, else Segoe UI / Consolas is used.
 
 LOGO_T := 52, LOGO_S := LOGO_T / 100          ; logo tile size in px and its scale
-APP_VERSION := "0.4.5c"                  ; shown under the title
+APP_VERSION := "0.4.5d"                  ; shown under the title
 APP_AUTHOR  := "Samogub"                 ; shown next to the version
 
 ; ------------------------------ themes ------------------------------
@@ -1858,13 +1858,30 @@ SubWatch() {
         return
     OcrCall(OCR2_IN, OCR2_OUT, "-Scale 1 -Lines -UserLang")
     try txt := FileRead(OCR2_OUT, "UTF-8")
+    ; 12.12 (player on Opera GX: subscribed, Open pressed, not seen): a screen picture also holds the bot window when it is over the
+    ; browser - its card says "subscribe to Samogub" (= the not-yet veto). Drop the OCR lines and the button check in its rows.
+    gy0 := -1, gy1 := -1
+    if scr {
+        try {
+            WinGetPos(&gx, &gy, &gw, &gh, "ahk_id " g.Hwnd)
+            if gx < wx + ww && gx + gw > wx && gy < wy + hh && gy + gh > wy && !DllCall("IsIconic", "ptr", g.Hwnd)
+                gy0 := gy - wy, gy1 := gy + gh - wy
+        }
+        if gy1 > 0 {
+            keep := ""
+            for ln in StrSplit(txt, "`n", "`r")
+                if !(RegExMatch(ln, "^(\d+)	", &m) && Integer(m[1]) >= gy0 - 10 && Integer(m[1]) <= gy1)
+                    keep .= ln "`n"
+            txt := keep
+        }
+    }
     handleY := 0
     for ln in StrSplit(txt, "`n", "`r")
         if RegExMatch(ln, "^(\d+)	(.*)$", &m) && !handleY && RegExMatch(m[2], "i)@\S*(sam|arn|mog|ogu|gub|ogt)")
             handleY := Integer(m[1])
     notYet := RegExMatch(txt, SUB_NOT_RE)
     byWords := !notYet && (RegExMatch(txt, SUB_DONE_RE) || RegExMatch(RegExReplace(txt, "[ 	]"), SUB_DONE_RE))   ; Chinese / Japanese OCR puts spaces between the characters ("已 订 阅")
-    pill := handleY ? SubPill(px, ww, hh, handleY) : ""
+    pill := handleY && !(gy1 > 0 && handleY + 150 > gy0 && handleY < gy1) ? SubPill(px, ww, hh, handleY) : ""
     if diag {
         pn := "?"
         try pn := WinGetProcessName("ahk_id " win)

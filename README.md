@@ -4,14 +4,14 @@
 
 **Farming bot for Anime Dimensions Simulator (Roblox) that keeps going when Roblox itself fails.**
 
-![version](https://img.shields.io/badge/version-0.4.5c-b0449a?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.4.5d-b0449a?style=for-the-badge)
 ![windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1f1f2e?style=for-the-badge&logo=windows)
 ![autohotkey](https://img.shields.io/badge/AutoHotkey-v2-1f1f2e?style=for-the-badge&logo=autohotkey)
 ![screen](https://img.shields.io/badge/screen-1920x1080-1f1f2e?style=for-the-badge)
 
-<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.5c.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.5c-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.5c"></a>
+<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.5d.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.5d-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.5d"></a>
 
-<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.5c</code>), so you always know which build you have.</sub>
+<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.5d</code>), so you always know which build you have.</sub>
 
 <img src="docs/hero.gif" width="640" alt="AD Bot 0.4.0, HUD 2.0">
 
@@ -137,6 +137,7 @@
 
 ## 🩹 Recent fixes
 
+- **0.4.5d (12.12)** - Subscribe card: "subscribed but not seen" in Opera GX and similar browsers - the bot read its own card ("subscribe to Samogub") over the channel page.
 - **0.4.5c (12.12)** - the Subscribe card checks the channel page from the start (also when the channel is opened in your own browser); Send_Report always includes the Subscribe / Setup check pictures; after PLAY the bot opens the DIMENSION card again instead of hanging at "looking for Infinite Mode in the list" (the 11.12 build took the modes menu for the Create tab).
 - **0.4.5b fix (11.12)** - Infinity and raids no longer stop at "screen not recognised" on the Join / Create window (on some PCs the Create tab was missed by a few pixels).
 - **0.4.5b fix (08.12)** - Dimension RETRY is found again when Roblox is not full screen (the bot restarted Roblox after every win); Christmas raid snowflakes are counted (the SNOW tile stayed 0); the bot no longer gets stuck on the Infinite Mode window (it took it for a fight).
@@ -269,7 +270,7 @@
 
 ## 🚀 How to start
 
-1. **[Download AD Bot 0.4.5c](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.5c.zip)** and unpack it (folder `AD-bot-0.4.5c`). Later versions come with the **UPDATE** button.
+1. **[Download AD Bot 0.4.5d](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.5d.zip)** and unpack it (folder `AD-bot-0.4.5d`). Later versions come with the **UPDATE** button.
 2. Open Roblox, join the game and wait in the lobby.
 3. Run `RaidBot.ahk`. Press **Check now**, fix what it shows, then **Continue** - the main window opens (the small compact window is in **Settings**).
 4. Pick the raid and modes.
