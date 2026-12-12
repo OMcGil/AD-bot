@@ -5,7 +5,7 @@
 ; If a font is not installed, put its .ttf files into the fonts\ folder next to the script, else Segoe UI / Consolas is used.
 
 LOGO_T := 52, LOGO_S := LOGO_T / 100          ; logo tile size in px and its scale
-APP_VERSION := "0.4.5d"                  ; shown under the title
+APP_VERSION := "0.4.5e"                  ; shown under the title
 APP_AUTHOR  := "Samogub"                 ; shown next to the version
 
 ; ------------------------------ themes ------------------------------
@@ -1859,7 +1859,7 @@ SubWatch() {
     }
     if SaveRegion(OCR2_IN, scr ? wx : 0, scr ? wy : 0, ww, hh, scr ? 0 : win) != 0
         return
-    OcrCall(OCR2_IN, OCR2_OUT, "-Scale 1 -Lines -UserLang")
+    OcrCall(OCR2_IN, OCR2_OUT, "-Scale 2 -Lines -UserLang")   ; 12.12 (player saulist, Chrome): at scale 1 the bold "Subscribed" on the grey pill was not read
     try txt := FileRead(OCR2_OUT, "UTF-8")
     ; 12.12 (player on Opera GX: subscribed, Open pressed, not seen): a screen picture also holds the bot window when it is over the
     ; browser - its card says "subscribe to Samogub" (= the not-yet veto). Drop the OCR lines and the button check in its rows.
