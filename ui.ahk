@@ -79,6 +79,9 @@ CX0 := CX                                ; base CX: pages are drawn with CX shif
 GdipInit()
 UI_SHOTS := (A_Args.Length && A_Args[1] = "shots") || IniRead(INI, "ui", "uiShots", "0") = "1"   ; hidden key: snapshot test mode
 uiShotFile := ""                         ; set only by UiShots: the frame being drawn is also saved here as PNG
+; 12.12 (user): a player who picked a Christmas raid while it was open (0.4.5b-c builds, no code asked) keeps it for good
+if InStr(GATED_RAIDS, " " cfg["raidName"] " ") && RaidLocked(cfg["raidName"])
+    IniWrite GATE_HASH, INI, "unlock", GATE_ID
 if !InStr(RAIDS_READY, " " cfg["raidName"] " ") || RaidLocked(cfg["raidName"])   ; only tested features are active in the public build; 08.12: a new raid not unlocked yet
     cfg["raidName"] := "divine"
 statsArm := 0                                          ; tick of the first click on "Reset statistics"

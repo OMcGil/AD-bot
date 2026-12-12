@@ -137,7 +137,7 @@
 
 ## 🩹 Recent fixes
 
-- **0.4.5d (12.12)** - Subscribe card: "subscribed but not seen" in Opera GX and similar browsers - the bot read its own card ("subscribe to Samogub") over the channel page.
+- **0.4.5d (12.12)** - Dimension: when the game opens the Create window of another Dimension (e.g. Christmas), the bot presses Back and picks the chosen one. Subscribe card: "subscribed but not seen" in Opera GX and similar browsers - the bot read its own card ("subscribe to Samogub") over the channel page.
 - **0.4.5c (12.12)** - the Subscribe card checks the channel page from the start (also when the channel is opened in your own browser); Send_Report always includes the Subscribe / Setup check pictures; after PLAY the bot opens the DIMENSION card again instead of hanging at "looking for Infinite Mode in the list" (the 11.12 build took the modes menu for the Create tab).
 - **0.4.5b fix (11.12)** - Infinity and raids no longer stop at "screen not recognised" on the Join / Create window (on some PCs the Create tab was missed by a few pixels).
 - **0.4.5b fix (08.12)** - Dimension RETRY is found again when Roblox is not full screen (the bot restarted Roblox after every win); Christmas raid snowflakes are counted (the SNOW tile stayed 0); the bot no longer gets stuck on the Infinite Mode window (it took it for a fight).

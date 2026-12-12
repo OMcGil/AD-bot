@@ -1,2 +1,3 @@
 version 0.4.5d
 ~ Bot interface | Fixed a few small interface bugs
+! Dimension | Giant chosen but the game opened the Christmas Dimension window - the bot now presses Back and picks your Dimension

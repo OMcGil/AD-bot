@@ -3142,6 +3142,19 @@ DungeonSetup(x, y) {
     static fails := 0
     box := [x - 29, y - 493, 200, 160]
     hcNeed := DimKind() != "halloween"                        ; the Halloween Hardcore button cannot be pressed: never click it
+    ; 12.12 (player ptraick: Giant chosen, the bot set up and ran the Christmas Dimension): the game can open the Create window
+    ; of another card (the last one played). Its name is in the same box: not the chosen Dimension = Back to the list.
+    static wrongShot := false
+    t := OcrRegion(box), want := DungeonRd()
+    if RegExMatch(t, "i)Dimens|Christmas|Halloween|Giant") && !RegExMatch(t, want[4]) {
+        Log("  dungeon: this Create window is for '" Trim(RegExReplace(t, "\s+", " ")) "', not " want[3] " - Back to the list")
+        if !wrongShot
+            Screenshot("dungeon_wrong_card"), wrongShot := true
+        ClickXY(x + 67, y - 58)                             ; Back (right of the Hardcore toggle, above Create)
+        ParkMouse()
+        Sleep 1500
+        return false
+    }
     Loop 3 {
         SetStatus("dungeon: Nightmare, Hardcore, Friends Only")
         if !InStr(OcrRegion(box), "ightmare") {
