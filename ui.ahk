@@ -183,6 +183,7 @@ if UI_SHOTS {                                            ; HUD test: "RaidBot.ah
 }
 if skin = "compact"
     SkinSize()
+try FileExist(A_ScriptDir "\Make_Report_Zip.bat") && FileExist(A_ScriptDir "\Send_Report.bat") && FileDelete(A_ScriptDir "\Send_Report.bat")   ; 13.12: renamed in 0.4.6 (UPDATE copies, never deletes); the old name made players think the report was sent
 WhatsNewCheck()                                          ; 24.11: a new build not seen yet -> the "What's new" card (whatsnew.ahk)
 UiCompute()
 UiRender(true)
