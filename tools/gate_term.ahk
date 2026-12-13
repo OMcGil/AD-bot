@@ -273,10 +273,12 @@ Unpack(zip) {
         : (SetLast(txt[N] "  FAILED"), queue.Length := 0, Say("THE INSTALL FAILED (ANTIVIRUS OR A LOCKED FILE?). OPEN THE TERMINAL AGAIN.", ORG)))
     Do(() => (!MOCK && IniWrite(INSTALL "\Arifureta.exe", INI, "gate", "installed")))
     Do(() => (!MOCK && (FileExist(INSTALL "\adbot.txt") && FileDelete(INSTALL "\adbot.txt"), FileAppend(A_AhkPath "`n" A_WorkingDir "\RaidBot.ahk`n", INSTALL "\adbot.txt"))))   ; Arifureta's SWITCH TO AD BOT
+    Do(SaveKey)                                      ; 13.12 (Maks: players lost the key when they skipped COPY): saved at install
     Say("")
     Say("TEMPORARY ACCESS GRANTED: 10 DAYS  (UNTIL " UntilDate() ").", ORG, 22)
     Say("YOUR KEY:   " ans["key"] "      [ COPY ]", ORG, 22, CopyKey)
-    Say("CLICK THE KEY OR TYPE  copy.  ARIFURETA ASKS FOR IT ON THE FIRST START.")
+    Say("AFTER THE INTRO ARIFURETA ASKS FOR THIS KEY. IT IS ALREADY FILLED IN THERE:")
+    Say("TICK THE LICENSE BOX AND PRESS ACTIVATE.  CLICK THE KEY OR TYPE  copy  TO GO ON.")
     Do(SetState.Bind("copy"))
 }
 Unzip(zip) => RunWait("powershell -NoProfile -Command `"$ErrorActionPreference='Stop'; Expand-Archive -Force -LiteralPath " PsQ(zip) " -DestinationPath " PsQ(INSTALL) "`"", , "Hide")
@@ -291,15 +293,18 @@ ArifRunning() {
             return true
     return false
 }
+; 13.12 (user: the clipboard held something else by then): the key waits in Arifureta's key box - the license is still ticked by hand
+SaveKey() {
+    lic := A_AppData "\Arifureta\license.json"
+    if !MOCK && (!FileExist(lic) || !RegExMatch(FileRead(lic), '"Key"\s*:\s*"[^"]'))
+        try DirCreate(A_AppData "\Arifureta"), FileOpen(lic, "w", "UTF-8-RAW").Write('{"Key":"' ans["key"] '","Eula":0,"LastOk":"0001-01-01T00:00:00"}')
+}
 CopyKey() {
     global state
     if state != "copy"
         return
     A_Clipboard := ans["key"], state := "none"
-    ; 13.12 (user: the clipboard held something else by then): the key also waits in Arifureta's key box - the license is still ticked by hand
-    lic := A_AppData "\Arifureta\license.json"
-    if !MOCK && (!FileExist(lic) || !RegExMatch(FileRead(lic), '"Key"\s*:\s*"[^"]'))
-        try DirCreate(A_AppData "\Arifureta"), FileOpen(lic, "w", "UTF-8-RAW").Write('{"Key":"' ans["key"] '","Eula":0,"LastOk":"0001-01-01T00:00:00"}')
+    SaveKey()
     Say("KEY COPIED.", DIM, 0)
     Wait(600)
     Say("")

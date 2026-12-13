@@ -145,6 +145,7 @@
 
 ## 🩹 Recent fixes
 
+- **0.4.6 fix (13.12, evening)** - the hidden terminal keeps your key for the next program even if you skip COPY, and says where it is asked for.
 - **0.4.6 fix (13.12)** - Roblox opened after pressing Check: the Setup check runs again by itself and sets the game window (it kept "Roblox is not running" and the window stayed half screen).
 - **0.4.6 (13.12)** - the window no longer freezes on some starts (no clicks / drag, video "Invalid window handle"); much less CPU in fights (the lobby check ran on every step); new Help page sends reports straight to AD Help and says why when one was not sent; Solo / party wait greyed out with Group Finder.
 - **0.4.5e (12.12)** - Subscribe card: "subscribed but not seen" in Chrome - the bold "Subscribed" button was not read; the page is now read at double size.
