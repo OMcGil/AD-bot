@@ -40,7 +40,16 @@ VideoLoad() {
             vidTitle := RegExMatch(xml, "s)<yt:videoId>" VID_PIN "</yt:videoId>.*?<title>(.*?)</title>", &m2) ? StrReplace(m2[1], "&amp;", "&") : VID_PIN_TITLE
             vidId := VID_PIN
         }
-        dir := EnvGet("LOCALAPPDATA") "\ADBot\WebView2"
+        static waited := 0
+        ; 13.12 (user: frozen window + "Invalid window handle" right after a restart / switching from Arifureta; a second F3 helped).
+        ; Reproduced: a bot started while the closing bot's WebView2 was still alive could not make its own. So: every bot copy has
+        ; its own data folder, and a new start waits (max 15 s) until the old bot's WebView2 on that folder is gone.
+        dir := EnvGet("LOCALAPPDATA") "\ADBot\WebView2_" Format("{:08x}", DllCall("ntdll\RtlComputeCrc32", "uint", 0, "astr", A_ScriptDir, "uint", StrLen(A_ScriptDir), "uint"))
+        if VidBusy(dir) && waited++ < 15 {
+            vidState := ""
+            SetTimer(VideoLoad, -1000)
+            return
+        }
         DirCreate dir "\page"
         page := "<!doctype html><html><body style='margin:0;background:#0E0E10;overflow:hidden'>"
               . "<iframe id='v' style='position:absolute;inset:0;width:100%;height:100%;border:0' referrerpolicy='strict-origin-when-cross-origin'"
@@ -51,7 +60,7 @@ VideoLoad() {
         try FileDelete dir "\page\home.html"
         FileAppend page, dir "\page\home.html", "UTF-8"
         g.Opt("+0x02000000")                              ; WS_CLIPCHILDREN: the GDI+ frame does not paint over the video
-        VideoReady(dir, WebView2.CreateControllerAsync(g.Hwnd, 0, dir).await2(15000))   ; waits in this timer thread; the UI keeps drawing
+        VideoReady(dir, WebView2.CreateControllerAsync(VidHwnd(), 0, dir).await2(15000))   ; waits in this timer thread; the UI keeps drawing
     } catch as e
         VideoFail(e)
 }
@@ -71,8 +80,33 @@ VideoReady(dir, ctl) {
 
 VideoFail(e := "") {
     global vidState
+    static tries := 0
     vidState := "failed"
     try Log("video: not shown (" (IsObject(e) ? e.Message : e) ")")
+    ; 13.12 (user: after "Invalid window handle" the whole window took no clicks, no drag, only F1-F3 worked): a failed
+    ; WebView2 start can leave its empty host window over ours - hide every child window, then try once more in 5 s
+    try for h in WinGetControlsHwnd("ahk_id " g.Hwnd)
+        DllCall("ShowWindow", "ptr", h, "int", 0)
+    for h in VidChildren()
+        DllCall("ShowWindow", "ptr", h, "int", 0)
+    if ++tries <= 1
+        SetTimer(VideoLoad, -5000)
+}
+VidBusy(dir) {                                            ; a WebView2 of another (closing) bot still runs on this folder
+    try for p in ComObjGet("winmgmts:").ExecQuery("SELECT ParentProcessId, CommandLine FROM Win32_Process WHERE Name = 'msedgewebview2.exe'")
+        if p.CommandLine && InStr(p.CommandLine, dir) && !InStr(p.CommandLine, "--type=") && p.ParentProcessId != DllCall("GetCurrentProcessId")
+            return true
+    return false
+}
+VidChildren() {                                           ; child windows of the bot window (WebView2 hosts are not AHK controls)
+    list := [], cb := CallbackCreate(Collect, "F", 2)
+    DllCall("EnumChildWindows", "ptr", g.Hwnd, "ptr", cb, "ptr", 0)
+    CallbackFree(cb)
+    return list
+    Collect(h, l) {
+        list.Push(h)
+        return 1
+    }
 }
 
 ; show / hide / move the player; called after every UiRender
@@ -114,3 +148,6 @@ DrawVideoPanel() {
 VideoOpen(*) {
     OpenWeb(vidId != "" ? "https://www.youtube.com/watch?v=" vidId : VID_CHANNEL)   ; 08.12: the bot steps behind the browser
 }
+
+; 13.12: a 64-bit HWND is sign-extended - 0x9358E2AC is 0xFFFFFFFF9358E2AC; zero-extended, WebView2 said "Invalid window handle"
+VidHwnd() => g.Hwnd >= 0x80000000 ? g.Hwnd - 0x100000000 : g.Hwnd

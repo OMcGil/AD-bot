@@ -997,10 +997,10 @@ SetupChecks(deep := false) {
                 Add("The bot sees the game (PLAY button found)", "ok")
             else if diamond {                       ; 9.11: a player had another font / button style: the PLAY picture did not match
                 Screenshot("setup_nomatch")
-                Add("The PLAY button looks different (another font or button style)", "warn", "The bot finds PLAY by its picture, so a different font, skin or animation can make it miss. After a game restart it presses PLAY at the usual place itself. If it still gets stuck: Send report (the pictures help to add your style) and use the default look of the game.")
+                Add("The PLAY button looks different (another font or button style)", "warn", "The bot finds PLAY by its picture, so a different font, skin or animation can make it miss. After a game restart it presses PLAY at the usual place itself. If it still gets stuck: Help > Send a report (the pictures help to add your style) and use the default look of the game.")
             } else {
                 Screenshot("setup_nomatch")
-                Add("The bot cannot see the game screen", "fail", "Stand in the lobby, close game windows (Esc), Check again. Still failing: Scale 100%, hide the taskbar, lowest graphics, Send report.")
+                Add("The bot cannot see the game screen", "fail", "Stand in the lobby, close game windows (Esc), Check again. Still failing: Scale 100%, hide the taskbar, lowest graphics, Help > Send a report.")
             }
         }
     } else
@@ -1076,6 +1076,7 @@ Start() {
     DllCall("SetThreadExecutionState", "uint", 0x80000003)
     SetTimer(Tick, Max(50, Num("interval", 120)))
     SetTimer(AutoWatch, 150)
+    PerfDump(true), SetTimer(PerfDump, 60000)
 }
 
 Stop(showSummary := true) {
@@ -1085,6 +1086,7 @@ Stop(showSummary := true) {
     Heartbeat()                                           ; "stopped": the watchdog ends instead of starting the bot again
     SetTimer(Tick, 0)
     SetTimer(AutoWatch, 0)
+    SetTimer(PerfDump, 0)
     ReleaseKeys()
     FlushRun()
     if was {
@@ -1419,6 +1421,7 @@ Tick() {
         }
         Step()
     } finally {
+        PerfAdd("(tick)", A_TickCount - busySince)
         busy := false, busySince := 0
     }
 }
@@ -2602,7 +2605,60 @@ SaveRegion(file, sx, sy, w, h, hwnd := 0) {           ; hwnd: that window's own 
     return -1
 }
 
-FindImg(name, &x, &y, x1 := 0, y1 := 0, x2 := 1920, y2 := 1080, opts := "") {   ; = SCR_W x SCR_H
+; 13.12 (laptop players: "CPU sky-rockets with the bot"): where the time goes - one "perf:" line a minute in raid.log while
+; the bot runs: CPU of the bot, its OCR server and Roblox (100% = one core) and the slowest picture searches / OCR reads
+perfMap := Map()
+PerfAdd(key, ms) {
+    e := perfMap.Get(key, 0)
+    if !e
+        perfMap[key] := e := [0, 0]
+    e[1] += 1, e[2] += ms
+}
+ProcCpu(pid) {                                            ; kernel + user time of a process in ms, -1 = cannot read
+    own := pid = DllCall("GetCurrentProcessId")
+    h := own ? DllCall("GetCurrentProcess", "ptr") : DllCall("OpenProcess", "uint", 0x1000, "int", 0, "uint", pid, "ptr")
+    if !h
+        return -1
+    t := Buffer(32, 0)
+    ok := DllCall("GetProcessTimes", "ptr", h, "ptr", t, "ptr", t.Ptr + 8, "ptr", t.Ptr + 16, "ptr", t.Ptr + 24)
+    if !own
+        DllCall("CloseHandle", "ptr", h)
+    return ok ? (NumGet(t, 16, "int64") + NumGet(t, 24, "int64")) // 10000 : -1
+}
+PerfDump(reset := false) {
+    static at := 0, last := Map()
+    if routePlaying && !reset                             ; never inside the recorded route (its key timing); the next minute covers it
+        return
+    now := A_TickCount, wall := Max(1, now - at), cpu := ""
+    rbx := 0
+    try rbx := WinExist(GAME) ? WinGetPID(GAME) : 0
+    for name, pid in Map("bot", DllCall("GetCurrentProcessId"), "ocr", ocrPid, "roblox", rbx) {
+        c := pid ? ProcCpu(pid) : -1
+        if c < 0
+            continue
+        if !reset && at && last.Has(name ":" pid)
+            cpu .= " " name " " Round((c - last[name ":" pid]) * 100 / wall) "%"
+        last[name ":" pid] := c
+    }
+    if !reset && at {
+        list := ""
+        for k, e in perfMap
+            list .= Round(e[2]) "|" k " " e[1] "x " Round(e[2] / 1000, 1) "s`n"
+        top := ""
+        for ln in StrSplit(Sort(RTrim(list, "`n"), "N R"), "`n")
+            if ln != "" && A_Index <= 7
+                top .= (top = "" ? "" : ", ") SubStr(ln, InStr(ln, "|") + 1)
+        Log("perf " Round(wall / 1000) "s: cpu" cpu " | " top)
+    }
+    perfMap.Clear(), at := now
+}
+
+FindImg(name, &x, &y, x1 := 0, y1 := 0, x2 := 1920, y2 := 1080, opts := "") {   ; = SCR_W x SCR_H; timed for the perf line
+    t := NowMs(), r := FindImg0(name, &x, &y, x1, y1, x2, y2, opts)
+    PerfAdd(name, NowMs() - t)
+    return r
+}
+FindImg0(name, &x, &y, x1, y1, x2, y2, opts) {
     x := 0
     y := 0
     file := IMGDIR name
@@ -2767,11 +2823,27 @@ ClaimQuests() {
     return true
 }
 
-SeePlay(&x, &y) {
+; 13.12 (laptop players: CPU at 100 %): one PLAY search costs 0.15-0.33 s of CPU (play.png + play_2.png on a miss), and in a
+; Dimension / raid fight Step asked for it on nearly every tick, a Dimension start waited for it every 30 ms - one core busy.
+; Only a MISS is kept (0.6 s; the BAG text OCR fallback 2 s): a miss is the expensive case, and a kept "lobby" would hold back
+; the start of a run (the Dimension route starts the moment its fight shows). A hit is looked at again every time.
+PlayImg(&x, &y) {
+    static at := -100000
+    if A_TickCount - at <= 600
+        return (x := 0, y := 0, false)
     if FindImg("play.png", &x, &y, 1500, 800, 1920, 1060)
         return true
-    if !InStr(OcrRegion([1790, 712, 110, 56]), "BAG")
+    at := A_TickCount
+    return false
+}
+SeePlay(&x, &y) {
+    static bagMissAt := -100000
+    if PlayImg(&x, &y)
+        return true
+    if A_TickCount - bagMissAt <= 2000
         return false
+    if !InStr(OcrRegion([1790, 712, 110, 56]), "BAG")
+        return (bagMissAt := A_TickCount, false)
     x := 1760 - 90, y := 942 - 28                         ; top-left of play.png (180x56) around the PLAY centre 1760,942
     Log("  PLAY not matched, BAG text seen - lobby, PLAY at its usual place")
     return true
@@ -2832,7 +2904,12 @@ Disconnected() {
 }
 
 ; синхронний OCR ділянки екрана (x, y, w, h); lines - кожен рядок як [y від верху ділянки, текст]
-OcrRegion(b, lines := false) {
+OcrRegion(b, lines := false) {                          ; timed for the perf line
+    t := NowMs(), r := OcrRegion0(b, lines)
+    PerfAdd("OCR", NowMs() - t)
+    return r
+}
+OcrRegion0(b, lines) {
     txt := ""
     try FileDelete OCR2_OUT
     if SaveRegion(OCR2_IN, b[1], b[2], b[3], b[4]) = 0 {
@@ -3350,7 +3427,7 @@ RunRoute(route) {
                 Sleep hw
                 break
             }
-            playNow := kind != "xdim" && A_TickCount - dimRetryAt > 30000 && FindImg("play.png", &px, &py, 1500, 800, 1920, 1060) && !RunButtonSeen()   ; not with the AUTO button on screen (a false PLAY)
+            playNow := kind != "xdim" && A_TickCount - dimRetryAt > 30000 && PlayImg(&px, &py) && !RunButtonSeen()   ; not with the AUTO button on screen (a false PLAY)
             if !playNow
                 left := true
             else if left {
@@ -3376,7 +3453,7 @@ RunRoute(route) {
         n := MobsCount()
         hud := (n >= 500 || kind != "giant") && EnemiesHud(&px, &py, h)
         strong := kind = "giant" && enteredFresh && n >= 800 ? strong + 1 : 0   ; 11.11: bot started inside a raid (old lastEntered=dungeon) took the raid boss for the giants and played the run
-        ok := (hud || strong >= 3) && (!FindImg("play.png", &px, &py, 1500, 800, 1920, 1060) || RunButtonSeen())
+        ok := (hud || strong >= 3) && (!PlayImg(&px, &py) || RunButtonSeen())
             && !FindImg("dimension.png", &px, &py, 260, 880, 620, 990)
         if ok && hud
             seen := true

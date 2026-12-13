@@ -375,3 +375,5 @@ StatsPing() {
 SetTimer(() => UpdateCheck(), -8000)                  ; after the start-up (own closure: the same function would replace the hourly timer)
 SetTimer(UpdateCheck, 3600000)
 SetTimer(StatsPing, 60000)
+SetTimer(() => GateCheck(), -20000)                   ; 13.12: the secret button (ui.ahk GateCheck)
+SetTimer(GateCheck, 3600000)

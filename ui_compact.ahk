@@ -348,9 +348,9 @@ CompactRows(name) {
             rows.Push(CStep("RAID EVERY", "raidEvery", 1, 1, 6, 1, "h", 1))
             rows.Push(CStep("RAID AT XX:", "raidMin", 5, 0, 55, 1, "", 0))   ; minute when the raid starts (half-hour time zones: 30)
             if cfg["bossAuto"] = "1"                         ; the game's Auto fights: walking, turning and reset settings are unused
-                rows.Push(CTog(CT("soloRaid", "SOLO")))
+                rows.Push(CTog(CT("soloRaid", "SOLO", cfg["raidCreate"] != "1")))   ; 09.12: Solo = own room (Create room) only
             else {
-                rows.Push(CTog(CT("soloRaid", "SOLO"), CT("resetNo5", "RESET NO 5", !SkillOn("5"))))
+                rows.Push(CTog(CT("soloRaid", "SOLO", cfg["raidCreate"] != "1"), CT("resetNo5", "RESET NO 5", !SkillOn("5"))))
                 rows.Push(CTog(CT("resetThird", "RESET 3RD")))
                 rows.Push(CStep("SENSITIVITY", "camSens", 1, 1, 200, 100, "", 36))
                 rows.Push(CStep("WALK TO BOSS", "raidWalk", 500, 0, 8000, 1000, "s", 3000))
@@ -358,8 +358,8 @@ CompactRows(name) {
                 rows.Push(CStep("RESPAWN WALK", "respawnWalk", 500, 0, 10000, 1000, "s", 3000))
                 rows.Push(CStep("WALK OTHER", "respawnWalkOther", 500, 0, 10000, 1000, "s", 0))
             }
-            rows.Push(CStep("PARTY WAIT", "startDelay", 1, 0, 30, 1, "s", 10, solo))
-            rows.Push(CStep("EARLY START", "startBonus", 10, 0, 300, 1, "%", 110, solo))
+            rows.Push(CStep("PARTY WAIT", "startDelay", 1, 0, 30, 1, "s", 10, solo || cfg["raidCreate"] != "1"))
+            rows.Push(CStep("EARLY START", "startBonus", 10, 0, 300, 1, "%", 110, solo || cfg["raidCreate"] != "1"))
             if cfg["bossAuto"] != "1"
                 rows.Push(CStep("CAMERA TURN", "respawnTurn", 5, 35, 155, 1, "°", 95))
         case "infinity":

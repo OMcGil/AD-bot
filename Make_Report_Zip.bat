@@ -1,6 +1,10 @@
 @echo off
-rem Packs the log, settings, the newest screenshots and a short PC description into AD-Bot-report-<version>.zip next to the bot. Send that file to the author.
+rem Packs the log, settings, the newest screenshots and a short PC description into AD-Bot-report-<version>.zip next to the bot.
+rem It only MAKES the file. 12.12 (was Send_Report.bat - players thought opening it sent the report): the bot's Help page
+rem sends it to the AD Help channel; "auto" = called by the bot (no pause, zip under 8.5 MB = the Discord upload limit).
 cd /d "%~dp0"
+set LIM=19MB
+if /i "%~1"=="auto" set LIM=8MB
 set VER=unknown
 for /f tokens^=2^ delims^=^" %%v in ('findstr /b "APP_VERSION" ui.ahk') do set VER=%%v
 set ZIP=AD-Bot-report-v%VER%.zip
@@ -28,9 +32,10 @@ if exist dimension\giant\log.txt copy /y dimension\giant\log.txt _report\dimensi
 echo version %VER%> _report\version.txt
 rem what this PC looks like (Windows, screen, scale, language): the usual reasons for "the bot does not find the buttons"
 powershell -NoProfile -Command "$o = Get-CimInstance Win32_OperatingSystem; Add-Type -AssemblyName System.Windows.Forms; $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $lp = (Get-ItemProperty 'HKCU:\Control Panel\Desktop' -ErrorAction SilentlyContinue).LogPixels; $ap = (Get-ItemProperty 'HKCU:\Control Panel\Desktop\WindowMetrics' -ErrorAction SilentlyContinue).AppliedDPI; $('Windows: ' + $o.Caption + ' ' + $o.Version; 'Screen (as Windows reports it): ' + $b.Width + 'x' + $b.Height; 'Scale (LogPixels / AppliedDPI, 96 = 100 percent): ' + $lp + ' / ' + $ap; 'Culture: ' + (Get-Culture).Name; 'Windows Update service: ' + (Get-Service wuauserv -ErrorAction SilentlyContinue).Status) | Out-File '_report\diag.txt' -Encoding utf8"
-powershell -NoProfile -Command "Compress-Archive -Path '_report\*' -DestinationPath '%ZIP%'; while ((Get-Item '%ZIP%').Length -gt 19MB -and @(Get-ChildItem '_report\shots\*.jpg' -ErrorAction SilentlyContinue).Count -gt 5) { Get-ChildItem '_report\shots\*.jpg' | Sort-Object LastWriteTime | Select-Object -First 5 | Remove-Item; Remove-Item '%ZIP%'; Compress-Archive -Path '_report\*' -DestinationPath '%ZIP%' }"
+powershell -NoProfile -Command "Compress-Archive -Path '_report\*' -DestinationPath '%ZIP%'; while ((Get-Item '%ZIP%').Length -gt %LIM% -and @(Get-ChildItem '_report\shots\*.jpg' -ErrorAction SilentlyContinue).Count -gt 5) { Get-ChildItem '_report\shots\*.jpg' | Sort-Object LastWriteTime | Select-Object -First 5 | Remove-Item; Remove-Item '%ZIP%'; Compress-Archive -Path '_report\*' -DestinationPath '%ZIP%' }"
 rmdir /s /q _report
+if /i "%~1"=="auto" exit /b 0
 echo.
 powershell -NoProfile -Command "$m = [math]::Round((Get-Item '%ZIP%').Length / 1MB, 1); 'Size: ' + $m + ' MB' + $(if ($m -gt 19.5) { ' - too big for Discord (limit 20 MB): send raid.log from the bot folder and the 3 newest pictures from the shots folder instead' } else { ' - fits into Discord' })"
-echo Done: %ZIP% - send this file to the author.
+echo Done: %ZIP% - this file was NOT sent. Easiest: open the bot, Help page, Send a report. Or drop this file into #ad-help on Discord.
 pause

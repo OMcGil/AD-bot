@@ -4,14 +4,14 @@
 
 **Farming bot for Anime Dimensions Simulator (Roblox) that keeps going when Roblox itself fails.**
 
-![version](https://img.shields.io/badge/version-0.4.5e-b0449a?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.4.6-b0449a?style=for-the-badge)
 ![windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1f1f2e?style=for-the-badge&logo=windows)
 ![autohotkey](https://img.shields.io/badge/AutoHotkey-v2-1f1f2e?style=for-the-badge&logo=autohotkey)
 ![screen](https://img.shields.io/badge/screen-1920x1080-1f1f2e?style=for-the-badge)
 
-<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.5e.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.5e-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.5e"></a>
+<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.6-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.6"></a>
 
-<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.5e</code>), so you always know which build you have.</sub>
+<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.6</code>), so you always know which build you have.</sub>
 
 <img src="docs/hero.gif" width="640" alt="AD Bot 0.4.0, HUD 2.0">
 
@@ -26,6 +26,14 @@
 
 > [!IMPORTANT]
 > **Game update 08.12 changed dashes** (faster, the same distance for every character). Dimension runs recorded before 08.12 can walk off course. Record the run again, or fix only the bad part with **Fix a spot** in the Recorder. Raids, Infinity and rewards are not affected.
+
+## 🆕 New in 0.4.6
+
+- **Frozen window fixed** - on some starts the window took no clicks, could not be moved and the video failed ("Invalid window handle"). It works on every start now.
+- **Less CPU** - in a fight the bot no longer looks for the lobby again and again (laptops ran hot, mostly in Dimension).
+- **Help page** - write what happened and press **Send a report**: your words, the log and the problem pictures go straight to the AD Help forum on Discord. If it cannot be sent, the bot says why (zip too big, 3 per hour, offline).
+- **Solo raid** - Solo and the party wait are greyed out with Group Finder: they only work with Create room.
+- Farmed a long time? Look at the sidebar.
 
 ## 🔒 New in 0.4.5b (security)
 
@@ -137,6 +145,7 @@
 
 ## 🩹 Recent fixes
 
+- **0.4.6 (13.12)** - the window no longer freezes on some starts (no clicks / drag, video "Invalid window handle"); much less CPU in fights (the lobby check ran on every step); new Help page sends reports straight to AD Help and says why when one was not sent; Solo / party wait greyed out with Group Finder.
 - **0.4.5e (12.12)** - Subscribe card: "subscribed but not seen" in Chrome - the bold "Subscribed" button was not read; the page is now read at double size.
 - **0.4.5d (12.12)** - Dimension: when the game opens the Create window of another Dimension (e.g. Christmas), the bot presses Back and picks the chosen one. Subscribe card: "subscribed but not seen" in Opera GX and similar browsers - the bot read its own card ("subscribe to Samogub") over the channel page.
 - **0.4.5c (12.12)** - the Subscribe card checks the channel page from the start (also when the channel is opened in your own browser); Send_Report always includes the Subscribe / Setup check pictures; after PLAY the bot opens the DIMENSION card again instead of hanging at "looking for Infinite Mode in the list" (the 11.12 build took the modes menu for the Create tab).
@@ -271,7 +280,7 @@
 
 ## 🚀 How to start
 
-1. **[Download AD Bot 0.4.5e](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.5e.zip)** and unpack it (folder `AD-bot-0.4.5e`). Later versions come with the **UPDATE** button.
+1. **[Download AD Bot 0.4.6](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6.zip)** and unpack it (folder `AD-bot-0.4.6`). Later versions come with the **UPDATE** button.
 2. Open Roblox, join the game and wait in the lobby.
 3. Run `RaidBot.ahk`. Press **Check now**, fix what it shows, then **Continue** - the main window opens (the small compact window is in **Settings**).
 4. Pick the raid and modes.
@@ -291,7 +300,7 @@ After a restart the bot starts the game on a public server. To come back to your
 - While it farms, the bot sends a random id (`botId` in raid.ini) once an hour to count running bots, and its farm counters from raid.ini [stats] (runs, raids, gems, tokens...) on Stop and with that ping, for the author's private stats page. No name, no account; no IP is stored.
 - Automating Roblox games may break the rules of Roblox or the game. **Use at your own risk.**
 
-Found a problem? Update first (UPDATE button), run `Send_Report.bat` and post the zip in the **ad-help** forum on our Discord, or open an issue. Only reports from **0.4.5b or newer** (older ones had your webhook link inside). Never post `raid.ini` or a screenshot of the webhook window.
+Found a problem? Update first (UPDATE button), then open the **Help** page in the bot, write a few words and press **Send a report** - your message, the log and the problem screenshots go straight to the **ad-help** forum on Discord. (`Make_Report_Zip.bat` only makes the zip, it sends nothing.) Only reports from **0.4.5b or newer** (older ones had your webhook link inside). Never post `raid.ini` or a screenshot of the webhook window.
 
 > 🖥️ **Want to keep using your PC while the bot farms?** Run it in its own Windows session with **RDPWrapper-Samogub** - the link is in our Discord.
 
