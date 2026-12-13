@@ -192,7 +192,7 @@ Checked() {
         if ans["code"] = "offline"
             return (Say("NO LINK TO THE ARCHIVE. CHECK THE INTERNET AND TRY AGAIN.", ORG), Do(SetState.Bind("code")))
         if ans["code"] = "trial_used"
-            return Say("THIS MACHINE ALREADY OPENED THE GATE ONCE. PATREON KEY NEEDED.", ORG)
+            return Say("THIS MACHINE ALREADY OPENED THE GATE ONCE. WATCH THE DISCORD.", ORG)
         if ans["code"] != "bad_code" && ans["code"] != "bad"   ; ip_limit, hours, ...: the server's own words
             return Say(StrUpper(ans.Get("msg", "REFUSED.")), ORG)
         Say("LOCK ERROR. CODE REJECTED.  (" badTries " / 5)", ORG)

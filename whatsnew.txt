@@ -1,6 +1,6 @@
 version 0.4.6
+! Setup check | Opened Roblox after pressing Check? The check now runs again by itself and sets the game window
 + Help page | Write what happened and press Send - the log and pictures go straight to AD Help on Discord
 ! Frozen window | On some starts the window took no clicks and the video failed - fixed
 ~ Less CPU | The bot no longer looks for the lobby again and again in a fight (laptops ran hot)
-~ Solo raid | Solo and the party wait are greyed out with Group Finder (they only work with Create room)
 + 50 hours | Farmed a long time? Look at the sidebar

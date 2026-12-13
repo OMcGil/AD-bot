@@ -446,8 +446,8 @@ Blend(c1, c2, v) {
 
 UiTick() {
     static ticks := 0, lastSig := ""
-    global hbPulse, animDirty
-    if routePlaying                                      ; 18.11: the hotbar waits ~1-2 min while the recorded route plays
+    global hbPulse, animDirty, setupRan, setupRes
+    if routePlaying                                     ; 18.11: the hotbar waits ~1-2 min while the recorded route plays
         return
     ticks++
     hbPulse := !hbPulse                                  ; blink of the hotbar dot
@@ -457,6 +457,10 @@ UiTick() {
         MiniUpdate()
     if !DllCall("IsWindowVisible", "ptr", g.Hwnd)
         return
+    ; 13.12 (player photo: Check was pressed before Roblox opened; the game came up later, half screen, and the card kept
+    ; "Roblox is not running" - so the window was never sized): the game appears -> the check runs again by itself
+    if !running && setupRan && setupRes.Length = 1 && setupRes[1].name = "Roblox is not running" && (!setupDone || curPage = "setup") && WinExist(GAME)
+        setupRan := false, setupRes := [], SetTimer(SetupRun, -1500)   ; cleared so the next tick does not restart the timer; 1.5 s for the new window
     sig := UiCompute()
     if sig != lastSig || animDirty {
         lastSig := sig
