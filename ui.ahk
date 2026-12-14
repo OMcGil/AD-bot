@@ -3273,7 +3273,11 @@ SendReportDlg(*) {
     kind := dlg.AddDropDownList("w520 Choose1", HelpKinds())
     dlg.AddText("w520", "A few words: what did the bot do, and what did you expect? (when, which mode)")
     ed := dlg.AddEdit("w520 r6 WantReturn")
-    att := dlg.AddCheckbox("w520 Checked", "Attach the log and screenshots (recommended)")
+    ; 14.12 (Maks): a report came with no zip and no name - no way to find the problem or ask the player. The log and
+    ; screenshots now always go with it (no checkbox), and the Discord name says who to ping.
+    dlg.AddText("w520", "Your Discord name (so I can answer you):")
+    who := dlg.AddEdit("w520 r1 Limit40")
+    dlg.AddText("w520 cGray", "The bot's log, settings and the newest problem screenshots are sent with it.")
     note := dlg.AddText("w520 h36", "")
     btn := dlg.AddButton("xm w140 Default", "Send")
     btn.OnEvent("Click", Send)
@@ -3288,23 +3292,25 @@ SendReportDlg(*) {
             note.Value := "Write a few words first - they help me find the problem."
             return
         }
-        btn.Enabled := false
-        zip := ""
-        if att.Value {
-            note.Value := "Packing the log and screenshots..."
-            zip := A_ScriptDir "\AD-Bot-report-v" APP_VERSION ".zip"
-            try FileDelete zip
-            RunWait('"' A_ScriptDir '\Make_Report_Zip.bat" auto', A_ScriptDir, "Hide")
-            if !FileExist(zip)
-                zip := ""
+        name := Trim(RegExReplace(who.Value, '[\r\n"&|<>^%]', " "))   ; goes through cmd /c: no quotes or cmd symbols
+        if StrLen(name) < 2 {
+            note.Value := "Write your Discord name - otherwise I can't answer you."
+            return
         }
+        btn.Enabled := false
+        note.Value := "Packing the log and screenshots..."
+        zip := A_ScriptDir "\AD-Bot-report-v" APP_VERSION ".zip"
+        try FileDelete zip
+        RunWait('"' A_ScriptDir '\Make_Report_Zip.bat" auto', A_ScriptDir, "Hide")
+        if !FileExist(zip)
+            zip := ""
         note.Value := "Sending..."
         tmp := A_Temp "\adbot_report_text.txt", out := A_Temp "\adbot_report_out.txt"
         try FileDelete tmp
         try FileDelete out
         FileAppend txt, tmp, "UTF-8-RAW"
         cmd := 'curl.exe -s -m 120 -X POST "' HelpUrl() '" --form-string "bot=AD Bot ' APP_VERSION '" --form-string "id=' BotId() '"'
-            . ' --form-string "kind=' kind.Text '" -F "text=<' tmp '"' (zip != "" ? ' -F "file=@' zip '"' : "") ' -w " HTTP=%{http_code}"'
+            . ' --form-string "kind=' kind.Text '" --form-string "who=' name '" -F "text=<' tmp '"' (zip != "" ? ' -F "file=@' zip '"' : "") ' -w " HTTP=%{http_code}"'
         RunWait(A_ComSpec ' /c "' cmd ' > "' out '" 2>&1"', A_ScriptDir, "Hide")
         res := FileExist(out) ? FileRead(out, "UTF-8") : ""
         http := RegExMatch(res, "HTTP=(\d{3})", &h) ? h[1] : "000"
@@ -3319,7 +3325,7 @@ SendReportDlg(*) {
             hs.last := "Not sent - " why
             Log("report not sent (" why "): " SubStr(Trim(res), 1, 120) (zip != "" ? ", zip " Round(FileGetSize(zip) / 1048576, 1) " MB" : ""))
             note.Value := http = "429" ? "You sent 3 reports this hour - try again later."
-                : http = "413" ? "The zip is too big. Press Send again without 'Attach', then drop raid.log from the bot folder into #ad-help."
+                : http = "413" ? "The zip is too big. Press 'Only make the zip' on the Help page and drop the file into #ad-help."
                 : http = "000" ? "No connection. Press 'Only make the zip' on the Help page and drop the file into #ad-help."
                 : "The server could not post it (" why "). Try again in a minute, or 'Only make the zip' and drop it into #ad-help."
         }
