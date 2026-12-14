@@ -4,14 +4,14 @@
 
 **Farming bot for Anime Dimensions Simulator (Roblox) that keeps going when Roblox itself fails.**
 
-![version](https://img.shields.io/badge/version-0.4.6-b0449a?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.4.6a-b0449a?style=for-the-badge)
 ![windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1f1f2e?style=for-the-badge&logo=windows)
 ![autohotkey](https://img.shields.io/badge/AutoHotkey-v2-1f1f2e?style=for-the-badge&logo=autohotkey)
 ![screen](https://img.shields.io/badge/screen-1920x1080-1f1f2e?style=for-the-badge)
 
-<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.6-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.6"></a>
+<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6a.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.6a-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.6a"></a>
 
-<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.6</code>), so you always know which build you have.</sub>
+<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.6a</code>), so you always know which build you have.</sub>
 
 <img src="docs/hero.gif" width="640" alt="AD Bot 0.4.0, HUD 2.0">
 
@@ -145,6 +145,7 @@
 
 ## 🩹 Recent fixes
 
+- **0.4.6a (14.12)** - "Screen not recognized" in the lobby and the raid world when Windows is not activated: the "Activate Windows" text lies over PLAY and the bot did not see the button; it now also matches the top half of the letters.
 - **0.4.6 fix (14.12)** - Help > Send a report always sends the log and screenshots (no checkbox) and asks for your Discord name, so the author can answer you.
 - **0.4.6 fix (13.12, evening)** - the hidden terminal keeps your key for the next program even if you skip COPY, and says where it is asked for.
 - **0.4.6 fix (13.12)** - Roblox opened after pressing Check: the Setup check runs again by itself and sets the game window (it kept "Roblox is not running" and the window stayed half screen).
@@ -283,7 +284,7 @@
 
 ## 🚀 How to start
 
-1. **[Download AD Bot 0.4.6](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6.zip)** and unpack it (folder `AD-bot-0.4.6`). Later versions come with the **UPDATE** button.
+1. **[Download AD Bot 0.4.6a](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6a.zip)** and unpack it (folder `AD-bot-0.4.6a`). Later versions come with the **UPDATE** button.
 2. Open Roblox, join the game and wait in the lobby.
 3. Run `RaidBot.ahk`. Press **Check now**, fix what it shows, then **Continue** - the main window opens (the small compact window is in **Settings**).
 4. Pick the raid and modes.

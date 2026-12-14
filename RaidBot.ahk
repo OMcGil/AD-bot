@@ -2833,6 +2833,10 @@ PlayImg(&x, &y) {
         return (x := 0, y := 0, false)
     if FindImg("play.png", &x, &y, 1500, 800, 1920, 1060)
         return true
+    ; 14.12 (player report R-D8F8): the "Activate Windows" watermark lies over the lower half of PLAY - play_3.png = the top
+    ; 28 rows of the play_2 letter cores; it shares play.png's box, so the click and the BAG fallback keep the same centre
+    if FindImg("play_3.png", &x, &y, 1500, 800, 1920, 1060)
+        return true
     at := A_TickCount
     return false
 }
