@@ -1,4 +1,2 @@
-version 0.4.6b
-! Hidden terminal: ERROR FAILED | On a PC without sound it stopped after the right code and X did not close it - fixed
-~ Hidden terminal: code with or without dashes | XXXXXXXXXXXX works the same as XXXX-XXXX-XXXX
-~ Hidden terminal reports its errors | If it ever fails, the author gets the details and can fix it
+version 0.4.6c
+~ System 0//Terminal | This update is about System 0//Terminal

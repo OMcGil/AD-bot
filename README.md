@@ -4,14 +4,14 @@
 
 **Farming bot for Anime Dimensions Simulator (Roblox) that keeps going when Roblox itself fails.**
 
-![version](https://img.shields.io/badge/version-0.4.6b-b0449a?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.4.6c-b0449a?style=for-the-badge)
 ![windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1f1f2e?style=for-the-badge&logo=windows)
 ![autohotkey](https://img.shields.io/badge/AutoHotkey-v2-1f1f2e?style=for-the-badge&logo=autohotkey)
 ![screen](https://img.shields.io/badge/screen-1920x1080-1f1f2e?style=for-the-badge)
 
-<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6b.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.6b-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.6b"></a>
+<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6c.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.6c-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.6c"></a>
 
-<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.6b</code>), so you always know which build you have.</sub>
+<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.6c</code>), so you always know which build you have.</sub>
 
 <img src="docs/hero.gif" width="640" alt="AD Bot 0.4.0, HUD 2.0">
 
@@ -145,7 +145,7 @@
 
 ## 🩹 Recent fixes
 
-- **0.4.6b (14.12)** - the hidden terminal stopped with "ERROR: FAILED" right after a correct code on PCs without a sound device; it now goes on to the download (the code was already accepted - type it again). On those PCs the X did not close the terminal either - fixed. The code works with or without dashes. Terminal errors are now sent to the author with the details (no name, never your key), so they can be fixed.
+- **0.4.6c (14.12)** - System 0//Terminal update.
 - **0.4.6a (14.12)** - "Screen not recognized" in the lobby and the raid world when Windows is not activated: the "Activate Windows" text lies over PLAY and the bot did not see the button; it now also matches the top half of the letters.
 - **0.4.6 fix (14.12)** - Help > Send a report always sends the log and screenshots (no checkbox) and asks for your Discord name, so the author can answer you.
 - **0.4.6 fix (13.12, evening)** - the hidden terminal keeps your key for the next program even if you skip COPY, and says where it is asked for.
@@ -285,7 +285,7 @@
 
 ## 🚀 How to start
 
-1. **[Download AD Bot 0.4.6b](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6b.zip)** and unpack it (folder `AD-bot-0.4.6b`). Later versions come with the **UPDATE** button.
+1. **[Download AD Bot 0.4.6c](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6c.zip)** and unpack it (folder `AD-bot-0.4.6c`). Later versions come with the **UPDATE** button.
 2. Open Roblox, join the game and wait in the lobby.
 3. Run `RaidBot.ahk`. Press **Check now**, fix what it shows, then **Continue** - the main window opens (the small compact window is in **Settings**).
 4. Pick the raid and modes.

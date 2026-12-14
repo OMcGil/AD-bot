@@ -322,6 +322,9 @@ Yes() {
     state := "none"
     Say("CLOSING AD BOT ", GREY, 14), Dots(3)
     Do(CloseBot)
+    ; 14.12 (user: a player saw the intro again on the first ARIFURETA button press): the bot's button adds --intro
+    ; until [gate] introDone=1, and only the button wrote it - the intro played here already, so it is marked here too
+    Do(() => (MOCK || IniWrite("1", INI, "gate", "introDone")))
     Do(() => Run('"' INSTALL '\Arifureta.exe" --intro', INSTALL))   ; --intro: the intro plays even where an older Arifureta already showed it
     Wait(1500), Do(() => ExitApp())
 }
