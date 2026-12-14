@@ -20,6 +20,7 @@ DL_PID := 0
 OnError(TermError)
 TermError(e, mode) {
     try FileAppend(FormatTime(, "dd.MM HH:mm:ss") "  gate terminal error: " e.Message " (line " e.Line ")`n", A_WorkingDir "\raid.log", "UTF-8")
+    try ErrSend(e)                                       ; 14.12: the details go to the license server too
     try {
         global typing := false, queue := []
         Say("ERROR: " StrUpper(e.Message), ORG, 0)
@@ -149,7 +150,7 @@ Ready() {
     Wait(400)
     Say("A SIGNAL WAS FOUND ON THIS MACHINE.", ORG, 30)
     Wait(500)
-    Say("ENTER THE ACCESS CODE  (XXXX-XXXX-XXXX). TYPE  help  FOR COMMANDS.")
+    Say("ENTER THE ACCESS CODE  (XXXX-XXXX-XXXX, DASHES OPTIONAL). TYPE  help  FOR COMMANDS.")
     Do(SetState.Bind("code"))
 }
 Submit(*) {
@@ -177,7 +178,7 @@ TryCode(v) {
     global state, badTries, ans
     code := RegExReplace(StrUpper(v), "[^A-Z0-9]")
     if StrLen(code) != 12
-        return Say("FORMAT: XXXX-XXXX-XXXX  (12 LETTERS AND DIGITS)", ORG)
+        return Say("FORMAT: XXXX-XXXX-XXXX OR XXXXXXXXXXXX  (12 LETTERS AND DIGITS)", ORG)
     state := "none"
     Say("CHECKING CODE ", GREY, 14), Dots(3)
     Do(() => (SetAns(Api("/api/gate/unlock", '{"bot":"' BOT_ID '","code":"' code '","totals":' Totals() '}')), Checked()))
@@ -186,7 +187,7 @@ Checked() {
     global state, badTries
     if ans["ok"] != "true" {
         badTries++
-        SoundPlay(A_WorkingDir "\sfx\gate_err.wav")
+        Snd(A_WorkingDir "\sfx\gate_err.wav")
         if ans["code"] = "rate"
             return Say("TOO MANY TRIES. TERMINAL LOCKED FOR 60 MIN.", ORG)
         if ans["code"] = "offline"
@@ -198,7 +199,7 @@ Checked() {
         Say("LOCK ERROR. CODE REJECTED.  (" badTries " / 5)", ORG)
         return Do(SetState.Bind("code"))
     }
-    SoundPlay(A_WorkingDir "\sfx\gate_on.wav")
+    Snd(A_WorkingDir "\sfx\gate_on.wav")
     Say("CODE ACCEPTED.", ORG, 30)
     Say("GATE 0 // OPEN", ORG, 60)
     Wait(900)
@@ -333,7 +334,7 @@ CloseBot() {                                         ; 13.12 (user: stuck at "CL
         ProcessClose(BOT_PID)
 }
 Leave() {
-    SoundPlay(A_WorkingDir "\sfx\gate_off.wav", 1)
+    Snd(A_WorkingDir "\sfx\gate_off.wav", 1)
     ExitApp
 }
 
@@ -381,3 +382,48 @@ Sha256(f) {
 }
 
 Boot()
+
+; 14.12 (a player: "ERROR: FAILED" right after CHECKING CODE - the server had accepted the code): SoundPlay throws
+; "Failed" on a PC without a sound output device, and the error handler stopped the terminal. Sounds are optional.
+Snd(f, wait := 0) {
+    try SoundPlay(f, wait)
+}
+
+; 14.12 (user: "collect more data on errors so they can be fixed on the server"): every terminal error is also sent to
+; the license server (/api/gate/err, table gate_errors, a notice in the author's Discord): versions, what the terminal was
+; doing, the error with its call stack and the last terminal lines. No name; never the key or the download link.
+; Asynchronous, at most 5 per terminal run, and a failed send is ignored.
+ErrSend(e) {
+    static sent := 0, reqs := []
+    if ++sent > 5
+        return
+    ver := "", step := "", msg := "", detail := ""
+    try ver := RegExReplace(FileRead(A_WorkingDir "\ui.ahk"), "s)^.*?APP_VERSION := `"([^`"]*)`".*$", "$1")
+    if StrLen(ver) > 20
+        ver := "?"
+    try ver .= " build " Trim(FileRead(A_WorkingDir "\build.txt"), " `r`n")
+    ver .= " ahk " A_AhkVersion (A_PtrSize = 8 ? " x64" : " x32") " win " A_OSVersion " lang " A_Language " " A_ScreenWidth "x" A_ScreenHeight " dpi " A_ScreenDPI
+    try step := "state=" state " typing=" typing " queue=" queue.Length " badTries=" badTries
+    try step .= " ans.ok=" ans.Get("ok", "") " ans.code=" ans.Get("code", "") " size=" ans.Get("size", "") (ans.Has("url") ? " url=yes" : "") (ans.Has("key") ? " key=yes" : "")
+    try step .= " sfx=" (FileExist(A_WorkingDir "\sfx\gate_on.wav") ? "yes" : "no") " curl=" (FileExist(A_WinDir "\System32\curl.exe") ? "yes" : "no")
+    try msg := e.Message " | what: " e.What " | extra: " e.Extra " | " RegExReplace(e.File, ".*\\") ":" e.Line
+    try detail := e.Stack
+    try {                                                ; the last terminal lines (a key line is masked)
+        lines := ""
+        loop Min(12, N)
+            lines .= RegExReplace(txt[N - 12 + A_Index > 0 ? N - 12 + A_Index : 1], "[A-Z0-9]{4,5}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}", "<KEY>") "`n"
+        detail .= "`n--- screen ---`n" lines
+    }
+    try detail := StrReplace(detail, EnvGet("USERPROFILE"), "%USERPROFILE%")   ; no Windows user name
+    if StrLen(A_UserName) >= 3                           ; a 1-2 letter name would mangle the text
+        try detail := StrReplace(detail, A_UserName, "<user>")
+    J(s) => '"' StrReplace(StrReplace(StrReplace(StrReplace(StrReplace(s, "\", "\\"), '"', '\"'), "`n", "\n"), "`r", ""), "`t", " ") '"'
+    try {
+        r := ComObject("WinHttp.WinHttpRequest.5.1")
+        r.SetTimeouts(5000, 5000, 8000, 8000)
+        r.Open("POST", GATE_URL "/api/gate/err", true)
+        r.SetRequestHeader("Content-Type", "application/json")
+        r.Send('{"bot":' J(BOT_ID) ',"ver":' J(ver) ',"step":' J(step) ',"msg":' J(msg) ',"detail":' J(detail) '}')
+        reqs.Push(r)                                     ; kept alive until the terminal closes
+    }
+}
