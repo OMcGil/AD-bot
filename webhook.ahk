@@ -90,7 +90,7 @@ WebhookRaidWin(title, gems, tokens, force := false, snow := 0) {   ; force: Send
         . f("GEMS", gems ? gems : "?") "," f("TOKENS", tokens ? tokens : "?") "," (snow ? f("SNOWFLAKES", snow) "," : "") f("FIGHT", fight) ","
         . HookSessField() "]"
         . (shot != "" ? ',"image":{"url":"attachment://shot.jpg"}' : "")
-        . ',"footer":{"text":"AD Bot v' APP_VERSION '"},"timestamp":"' FormatTime(A_NowUTC, "yyyy-MM-dd'T'HH:mm:ss'Z'") '"}]}'
+        . ',"footer":{"text":"AD Bot v' APP_VERSION '"},"timestamp":"' RegExReplace(A_NowUTC, "^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$", "$1-$2-$3T$4:$5:$6Z") '"}]}'
     WebhookSend(json, shot)
 }
 
@@ -112,7 +112,7 @@ WebhookXdimWin(shot) {
         . f("CRYSTALS", rwCrys ? rwCrys : "?") "," (gems ? f("GEMS", gems) "," : "") f("DIFFICULTY", diff) "," f("EXTREME RUNS", sess["xdimRuns"]) ","
         . HookSessField() "]"
         . (shot != "" ? ',"image":{"url":"attachment://shot.jpg"}' : "")
-        . ',"footer":{"text":"AD Bot v' APP_VERSION '"},"timestamp":"' FormatTime(A_NowUTC, "yyyy-MM-dd'T'HH:mm:ss'Z'") '"}]}'
+        . ',"footer":{"text":"AD Bot v' APP_VERSION '"},"timestamp":"' RegExReplace(A_NowUTC, "^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$", "$1-$2-$3T$4:$5:$6Z") '"}]}'
     WebhookSend(json, shot)
 }
 

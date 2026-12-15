@@ -1,2 +1,2 @@
-version 0.4.6c
-~ System 0//Terminal | This update is about System 0//Terminal
+version 0.4.6d
+! Crash: Parameter #1 of DateDiff is invalid | On PCs with a non-Gregorian calendar (Hijri and others) the bot stopped with this error - fixed

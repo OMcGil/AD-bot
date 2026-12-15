@@ -125,7 +125,7 @@ XdimCycle() {
     return l.Length >= 2 ? l : StrSplit(XDIM_CYCLE, ",")
 }
 XdimIni(key, def) => IsInteger(v := Trim(IniRead(INI, "raid", key, def))) ? Integer(v) : Integer(def)
-XdimGameDay() => FormatTime(DateAdd(A_NowUTC, -Mod(XdimIni("xdimResetUtc", "0"), 24), "Hours"), "yyyyMMdd")
+XdimGameDay() => SubStr(DateAdd(A_NowUTC, -Mod(XdimIni("xdimResetUtc", "0"), 24), "Hours"), 1, 8)   ; 15.12: the raw stamp is always Gregorian - FormatTime used the PC calendar (Hijri year 1448 crashed DateDiff)
 XdimPos(dayOff := 0) {                                     ; place of the day's map in the list, 1..N (dayOff 1 = tomorrow)
     n := XdimCycle().Length, ad := Trim(IniRead(INI, "raid", "xdimAnchorDay", "20261110"))
     d := RegExMatch(ad, "^\d{8}$") ? DateDiff(XdimGameDay(), ad, "Days") : 0
@@ -518,7 +518,7 @@ Stat(name, n := 1) {
     m := name = "raids" ? "raid" : name = "dimRuns" || name = "xdimRuns" ? "dungeon" : name = "speedRuns" ? "speed" : name = "bossRuns" ? "bossrush" : ""
     if m != "" && safeStrikes.Has(m)                        ; Safe mode: a finished run = the mode works again, its problems are forgotten
         safeStrikes.Delete(m)
-    today := FormatTime(, "yyyyMMdd")
+    today := SubStr(A_Now, 1, 8)
     if IniRead(INI, "stats", "day", "") != today {
         IniWrite today, INI, "stats", "day"
         for k in ["infRuns", "raids", "raidGems", "raidTokens", "restarts", "speedRuns", "speedGems", "speedTokens", "dimRuns", "dimGems", "xdimRuns", "xdimGems", "xdimCrys", "dimAcc", "bossRuns", "snow"]
@@ -530,7 +530,7 @@ Stat(name, n := 1) {
         sess[name] += n
 }
 
-StatDay(name) => IniRead(INI, "stats", "day", "") = FormatTime(, "yyyyMMdd") ? IniRead(INI, "stats", name, "0") : "0"
+StatDay(name) => IniRead(INI, "stats", "day", "") = SubStr(A_Now, 1, 8) ? IniRead(INI, "stats", name, "0") : "0"
 
 ; Stats page and "This run": gems / tokens of all modes together (raid + Speed Raid + Dimension), same as TOTAL in the session summary
 SessSum(keys) {
@@ -1321,7 +1321,7 @@ Log(text) {
     static lines := 0, day := ""
     if LOGFILE = ""
         return
-    today := FormatTime(, "yyyyMMdd")
+    today := SubStr(A_Now, 1, 8)
     if day != today || Mod(++lines, 2000) = 0 {
         try {
             if FileExist(LOGFILE) {

@@ -4,14 +4,14 @@
 
 **Farming bot for Anime Dimensions Simulator (Roblox) that keeps going when Roblox itself fails.**
 
-![version](https://img.shields.io/badge/version-0.4.6c-b0449a?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.4.6d-b0449a?style=for-the-badge)
 ![windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1f1f2e?style=for-the-badge&logo=windows)
 ![autohotkey](https://img.shields.io/badge/AutoHotkey-v2-1f1f2e?style=for-the-badge&logo=autohotkey)
 ![screen](https://img.shields.io/badge/screen-1920x1080-1f1f2e?style=for-the-badge)
 
-<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6c.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.6c-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.6c"></a>
+<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6d.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.6d-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.6d"></a>
 
-<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.6c</code>), so you always know which build you have.</sub>
+<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.6d</code>), so you always know which build you have.</sub>
 
 <img src="docs/hero.gif" width="640" alt="AD Bot 0.4.0, HUD 2.0">
 
@@ -145,6 +145,7 @@
 
 ## 🩹 Recent fixes
 
+- **0.4.6d (15.12)** - the bot crashed with "Parameter #1 of DateDiff is invalid" on PCs whose Windows calendar is not Gregorian (for example Hijri); dates now always use the Gregorian day.
 - **0.4.6c (14.12)** - System 0//Terminal update.
 - **0.4.6a (14.12)** - "Screen not recognized" in the lobby and the raid world when Windows is not activated: the "Activate Windows" text lies over PLAY and the bot did not see the button; it now also matches the top half of the letters.
 - **0.4.6 fix (14.12)** - Help > Send a report always sends the log and screenshots (no checkbox) and asks for your Discord name, so the author can answer you.
@@ -285,7 +286,7 @@
 
 ## 🚀 How to start
 
-1. **[Download AD Bot 0.4.6c](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6c.zip)** and unpack it (folder `AD-bot-0.4.6c`). Later versions come with the **UPDATE** button.
+1. **[Download AD Bot 0.4.6d](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6d.zip)** and unpack it (folder `AD-bot-0.4.6d`). Later versions come with the **UPDATE** button.
 2. Open Roblox, join the game and wait in the lobby.
 3. Run `RaidBot.ahk`. Press **Check now**, fix what it shows, then **Continue** - the main window opens (the small compact window is in **Settings**).
 4. Pick the raid and modes.
