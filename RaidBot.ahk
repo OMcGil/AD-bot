@@ -3455,7 +3455,10 @@ RunRoute(route) {
     }
     while running && !seen && A_TickCount - t0 < 20000 {
         n := MobsCount()
-        hud := (n >= 500 || kind != "giant") && EnemiesHud(&px, &py, h)
+        ; 16.12 (R-F705, user: "the bot does not look at ENEMIES LEFT?"): giants in the shade gave only 368-461 px with ENEMIES LEFT on
+        ; screen - the first run never started. As decided 24.11, Giant starts by ENEMIES LEFT like the others after the bot's own Start
+        ; (enteredFresh); the 500 giant px are only asked when the bot was started inside something else (a raid also shows ENEMIES LEFT).
+        hud := (enteredFresh || n >= 500 || kind != "giant") && EnemiesHud(&px, &py, h)
         strong := kind = "giant" && enteredFresh && n >= 800 ? strong + 1 : 0   ; 11.11: bot started inside a raid (old lastEntered=dungeon) took the raid boss for the giants and played the run
         ok := (hud || strong >= 3) && (!PlayImg(&px, &py) || RunButtonSeen())
             && !FindImg("dimension.png", &px, &py, 260, 880, 620, 990)

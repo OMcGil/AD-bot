@@ -1,2 +1,2 @@
-version 0.4.6d
-! Crash: Parameter #1 of DateDiff is invalid | On PCs with a non-Gregorian calendar (Hijri and others) the bot stopped with this error - fixed
+version 0.4.6e
+! Giant Dimension: the recording did not play | The run now starts by ENEMIES LEFT, not by the giants' colours (giants in the shade were missed)
