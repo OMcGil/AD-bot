@@ -1,3 +1,2 @@
-version 0.4.6f
-! Speed Raid waited 96+ h | One miss of the character list no longer waits for the weekly reset - it tries again in 3 h
-+ Reports | Send a report adds the newest picture of every problem of the last 7 days
+version 0.4.6g
++ Recorder: Import run | Opens Arifureta macros too (.arifmacro or log.txt) and converts them - keys only, the mouse / camera are left out

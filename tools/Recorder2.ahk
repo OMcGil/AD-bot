@@ -1099,6 +1099,37 @@ LogText() {
 }
 
 ; log text -> {steps, sens}; sens "0" = the file has no "; sens" line
+; 17.12: an Arifureta macro (log.txt: "t<TAB>key<TAB>W down|up") -> this Recorder's rows "t,kd|ku,vkXXscYYY,name,,".
+; Keys only: its mouse / camera lines are left out (counted in skipped). Both start at ENEMIES LEFT ("; start hud").
+ArifToRun(txt, &skipped) {
+    out := "; recording 1920x1080`n; start hud`n", cnt := Map()
+    for line in StrSplit(txt, "`n", "`r") {
+        p := StrSplit(line, "`t")
+        if p.Length < 3 || !IsNumber(p[1])
+            continue
+        if p[2] != "key" {
+            if p[2] ~= "^(look|drag|wheel|attack|move)$"
+                cnt[p[2]] := (cnt.Has(p[2]) ? cnt[p[2]] : 0) + 1
+            continue
+        }
+        k := StrSplit(p[3], " "), name := k[1], act := k.Length > 1 ? k[2] : ""
+        if name ~= "^(Left|Right|Up|Down|F10)$"
+            continue
+        vk := StrLen(name) = 1 ? Ord(StrUpper(name)) : name = "Space" ? 0x20 : name = "Shift" ? 0xA0 : name = "Ctrl" ? 0xA2
+            : name = "Tab" ? 0x09 : name = "Esc" ? 0x1B : name = "PageUp" ? 0x21 : name = "PageDown" ? 0x22
+            : RegExMatch(name, "^F(\d+)$", &fm) ? 0x6F + fm[1] : RegExMatch(name, "^vk([0-9A-Fa-f]{2})$", &vm) ? Integer("0x" vm[1]) : 0
+        if !vk
+            continue
+        code := Format("vk{:02X}sc{:03X}", vk, GetKeySC(Format("vk{:02X}", vk)))
+        an := StrLen(name) = 1 ? StrLower(name) : name = "Shift" ? "LShift" : name = "Ctrl" ? "LControl" : name = "Esc" ? "Escape" : name = "PageUp" ? "PgUp" : name = "PageDown" ? "PgDn" : name   ; not GetKeyName: a Cyrillic layout gave "ц"
+        out .= Format("{:.3f}", Number(p[1])) "," (act = "down" ? "kd" : "ku") "," code "," an ",,`n"
+    }
+    skipped := ""
+    for k, v in cnt
+        skipped .= (skipped = "" ? "" : ", ") k " " v
+    return out
+}
+
 ParseLog(txt) {
     list := [], prev := 0
     for line in StrSplit(txt, "`n", "`r") {
@@ -1184,13 +1215,29 @@ ImportRun() {
     if rec || playing
         return
     gw.Opt("+OwnDialogs")
-    f := FileSelect(1, RUNS, "Import run", "Run (*.adrun; *.txt)")
+    f := FileSelect(1, RUNS, "Import run", "Run (*.adrun; *.txt; *.arifmacro)")
     if f = ""
         return
+    ; 17.12 (Maks: "this is not a run file" for an Arifureta macro): an .arifmacro (zip) gives its log.txt
+    if f ~= "i)\.arifmacro$" {
+        tmp := A_Temp "\adbot_arif_log.txt"
+        try FileDelete tmp
+        RunWait('powershell -NoProfile -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; $z = [IO.Compression.ZipFile]::OpenRead(\"' f '\"); $e = $z.GetEntry(\"log.txt\"); if ($e) { [IO.Compression.ZipFileExtensions]::ExtractToFile($e, \"' tmp '\", $true) }; $z.Dispose()"', , "Hide")
+        if !FileExist(tmp) {
+            Say("this Arifureta file has no recording in it")
+            return
+        }
+        f := tmp
+    }
     try txt := FileRead(f)
     catch {
         Say("cannot read the file")
         return
+    }
+    if InStr(txt, "`tkey`t") {                                ; an Arifureta recording (tab lines): its keys become this Recorder's rows
+        txt := ArifToRun(txt, &skipped)
+        if skipped != ""
+            Say("Arifureta recording: keys only (left out: " skipped ")")
     }
     r := ParseLog(txt)
     if r.steps.Length < 3 {
