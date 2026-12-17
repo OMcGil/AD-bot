@@ -1,2 +1,2 @@
-version 0.4.6g
-+ Recorder: Import run | Opens Arifureta macros too (.arifmacro or log.txt) and converts them - keys only, the mouse / camera are left out
+version 0.4.6h
+~ Interface | Minor interface fixes

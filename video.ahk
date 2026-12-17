@@ -13,7 +13,7 @@ VID_FEED := "https://www.youtube.com/feeds/videos.xml?channel_id=UCVsYkFsYT1mPk0
 VID_CHANNEL := "https://www.youtube.com/channel/UCVsYkFsYT1mPk0GPUnZfDpA?sub_confirmation=1"
 vidCtl := 0, vidState := "", vidTitle := "", vidId := "", vidShown := -1, vidRect := ""
 ; 08.12 (user): this video plays on Home whatever the feed says (the update video with the raid code); "" = the newest from the feed
-VID_PIN := "9or72ilPE4U", VID_PIN_TITLE := "Christmas Update 2026 - new raids + the code"
+VID_PIN := "", VID_PIN_TITLE := "Christmas Update 2026 - new raids + the code"
 
 ; Home panel rectangle in logical units (the same numbers PageHome uses)
 VidBox() => [CX + CWD - 336, CY + 2 * 70 + 10 + 30, 336, 218]
