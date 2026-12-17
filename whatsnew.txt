@@ -1,2 +1,3 @@
-version 0.4.6e
-! Giant Dimension: the recording did not play | The run now starts by ENEMIES LEFT, not by the giants' colours (giants in the shade were missed)
+version 0.4.6f
+! Speed Raid waited 96+ h | One miss of the character list no longer waits for the weekly reset - it tries again in 3 h
++ Reports | Send a report adds the newest picture of every problem of the last 7 days

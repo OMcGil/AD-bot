@@ -4100,6 +4100,7 @@ SpeedLater(sec) {
 ; Меню режимів -> Speed Raid: картка -> Start -> найнижчий вільний персонаж -> Start.
 ; Будь-яка невдача - закриваємо вікно і пробуємо через 2 min (щоб не застрягти в лобі).
 SpeedEnter(x, y) {
+    static noFree := 0                                    ; 17.12: "no free characters" in a row
     global raidWalkDue, infLootDone, raidShotDone, lastDmg, dmgChanged, searchTurns, sameReads
     global learnLeft, comboSeen, lastCombo, portraitSig, walkAt, speedFails
     ready := Trim(OcrRegion(SPEED_READY_BOX), " `r`n")
@@ -4144,6 +4145,10 @@ SpeedEnter(x, y) {
     SetStatus("Speed Raid: looking for a free character")
     if !PickSpeedChar(&cx, &cy) {
         wait := resetSec ? resetSec + 180 : 6 * 3600           ; until the weekly reset (+3 min), 6 h if it was not read
+        ; 17.12 (R-A45F: "next speed raid in 96 hours when i have more characters"): one miss of the list is not trusted -
+        ; the first "no free" tries again in 3 h, only the second in a row waits for the weekly reset
+        if ++noFree < 2
+            wait := Min(wait, 3 * 3600)
         Log("  Speed Raid: no free characters (all played this week) - next try after the weekly reset in " Ceil(wait / 3600) " h")
         Screenshot("speed_chars")
         ClickXY(SPEED_CLOSE[1], SPEED_CLOSE[2])
@@ -4173,7 +4178,7 @@ SpeedEnter(x, y) {
     }
     SetEntered("speed")
     SpeedLater(SPEED_EVERY)               ; запас, якщо кінець бою не побачимо; точний час - після перемоги (Step)
-    speedFails := 0
+    speedFails := 0, noFree := 0
     FlushRun()
     infLootDone := false, raidShotDone := false
     lastDmg := "", dmgChanged := A_TickCount, searchTurns := 0, sameReads := 0
