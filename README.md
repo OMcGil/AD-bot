@@ -4,14 +4,14 @@
 
 **Farming bot for Anime Dimensions Simulator (Roblox) that keeps going when Roblox itself fails.**
 
-![version](https://img.shields.io/badge/version-0.4.6h-b0449a?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.4.6i-b0449a?style=for-the-badge)
 ![windows](https://img.shields.io/badge/Windows-10%20%2F%2011-1f1f2e?style=for-the-badge&logo=windows)
 ![autohotkey](https://img.shields.io/badge/AutoHotkey-v2-1f1f2e?style=for-the-badge&logo=autohotkey)
 ![screen](https://img.shields.io/badge/screen-1920x1080-1f1f2e?style=for-the-badge)
 
-<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6h.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.6h-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.6h"></a>
+<a href="https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6i.zip"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD-AD%20Bot%200.4.6i-2ea043?style=for-the-badge" height="44" alt="Download AD Bot 0.4.6i"></a>
 
-<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.6h</code>), so you always know which build you have.</sub>
+<sub>Use this button, not the green <b>Code → Download ZIP</b>: here the folder is named after the version (<code>AD-bot-0.4.6i</code>), so you always know which build you have.</sub>
 
 <img src="docs/hero.gif" width="640" alt="AD Bot 0.4.0, HUD 2.0">
 
@@ -145,7 +145,7 @@
 
 ## 🩹 Recent fixes
 
-- **0.4.6h (17.12)** - minor interface fixes.
+- **0.4.6i (17.12)** - minor interface fixes.
 - **0.4.6g (17.12)** - Recorder > Import run now opens Arifureta macros too (.arifmacro or its log.txt) and converts them by itself - the keys carry over, the mouse / camera are left out. Was: "this is not a run file".
 - **0.4.6f (17.12)** - Speed Raid: one "no free characters" read put the next Speed Raid off until the weekly reset (96+ h) although free characters were left; the first miss now tries again in 3 h. Help > Send a report now always adds the newest picture of every kind of problem of the last 7 days (shots/last_of_each), so one report is enough.
 - **0.4.6e (16.12)** - Giant Dimension: the recorded run did not start after Start when the giants stood in the shade (2560x1440 screens and others) - the bot waited for the giants' colours and fought without the recording. It now starts the run by ENEMIES LEFT, the giants' colours are only the backup.
@@ -290,7 +290,7 @@
 
 ## 🚀 How to start
 
-1. **[Download AD Bot 0.4.6h](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6h.zip)** and unpack it (folder `AD-bot-0.4.6h`). Later versions come with the **UPDATE** button.
+1. **[Download AD Bot 0.4.6i](https://github.com/Samogub/AD-bot/archive/refs/tags/v0.4.6i.zip)** and unpack it (folder `AD-bot-0.4.6i`). Later versions come with the **UPDATE** button.
 2. Open Roblox, join the game and wait in the lobby.
 3. Run `RaidBot.ahk`. Press **Check now**, fix what it shows, then **Continue** - the main window opens (the small compact window is in **Settings**).
 4. Pick the raid and modes.

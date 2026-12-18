@@ -5,7 +5,7 @@
 ; If a font is not installed, put its .ttf files into the fonts\ folder next to the script, else Segoe UI / Consolas is used.
 
 LOGO_T := 52, LOGO_S := LOGO_T / 100          ; logo tile size in px and its scale
-APP_VERSION := "0.4.6h"                   ; shown under the title
+APP_VERSION := "0.4.6i"                   ; shown under the title
 APP_AUTHOR  := "Samogub"                 ; shown next to the version
 
 ; ------------------------------ themes ------------------------------
@@ -93,15 +93,15 @@ hits := []                               ; clickable rectangles of the last fram
 hoverId := ""
 lastStatus := ""                         ; last status text (SetStatus)
 setupDone := IniRead(INI, "setup", "done", "0") = "1"   ; the first-run Setup check must be passed once
-subDone := IniRead(INI, "setup", "sub", "0") = "1"      ; 07.12 (user): the "Subscribe" card shows on every start until "I subscribed" (honour system, nothing is checked or locked)
-subOpenedAt := 0                         ; tick when "Open the channel" was pressed ("I subscribed" unlocks 4 s later)
+subDone := IniRead(INI, "setup", "sub", "0") = "1"      ; 07.12 (user): the "Subscribe" card shows on every start until "I subscribed"
+subOpenedAt := 0                         ; tick when "Open the channel" was pressed
 subShownAt := 0, subClosed := false      ; when the card showed this run ("Close" unlocks after SUB_WAIT); closed for this run
 SUB_WAIT := 60000                        ; ms before "Close" appears on the Subscribe card (08.12 user: 1 min, no countdown shown)
 ; 08.12 (user): the bot checks the subscription itself on the channel page it opened - Windows OCR of that browser window
 ; reads the Subscribe button ("Subscribed" / "Ви підписані" / "Вы подписаны" ...). Only that window, only while the card
 ; is open, on this PC; nothing is saved or sent. "I subscribed" unlocks when the page says so.
-SUB_DONE_RE := "i)\bSubscribed\b|подписан|підписан|nognucaH|nignucaH|n[o0]gn[uи]caH|Abonniert|Suscrito|Abonné|Inscrito|Iscritto|Subskrybujesz|Abone olundu|已訂閱|已订阅|登録済み|구독중|सदस्यता ली गई|Đã đăng ký|Disubscribe|ติดตามแล้ว|Geabonneerd|Prenumererar|Přihlášeno|Feliratkozva|Εγγεγραμμένος|Abonat|مشترك"   ; "Subscribed" in many languages; Cyrillic also as the English-only OCR reads it ("Вы подписаны" = "nognucaHbl")
-SUB_NOT_RE := "i)\bSubscribe\b|Подписаться|Підписатися|nognucaT|nignucaT|Abonnieren|Suscribirse|S.abonner|Inscrever|Iscriviti|Subskrybuj\b|Abone ol\b|Abonneren|Prenumerera\b"   ; the not-yet button ("Подписаться" = "nognucaTbcR" in the English OCR)
+SUB_DONE_RE := "i)\bSubscribed\b|подписан(ы|а)?(?!\p{L})|підписан(і|а|ий)?(?!\p{L})|nognucaH|nignucaH|n[o0]gn[uи]caH|Abonniert|Suscrito|Abonné(?!\p{L})|Inscrito|Iscritto|Subskrybujesz|Abone olundu|已訂閱|已订阅|登録済み|구독중|सदस्यता ली गई|Đã đăng ký|ติดตามแล้ว|Geabonneerd|Prenumererar|Přihlášeno|Feliratkozva|Εγγεγραμμένος|Abonat(?!\p{L})|مشترك"   ; "Subscribed" in many languages; Cyrillic also as the English-only OCR reads it ("Вы подписаны" = "nognucaHbl")
+SUB_NOT_RE := "i)\bSubscribe\b|Подписаться|Підписатися|nognucaT|nignucaT|Abonnieren|Suscribirse|S.abonner|Inscrever(?:-se)?|Iscriviti|Subskrybuj\b|Abone ol\b|Abonneren|Prenumerera\b"   ; the not-yet button ("Подписаться" = "nognucaTbcR" in the English OCR)
 subVerified := false
 SUB_BROWSERS := "i)chrome|msedge|firefox|opera|brave|vivaldi|comet|browser|yandex|arc\.exe|waterfox|librewolf|floorp|thorium|chromium|maxthon|whale|duckduckgo|zen"   ; 13.12: browser processes (browser.exe = Yandex)
 SUB_URL :="https://www.youtube.com/channel/UCVsYkFsYT1mPk0GPUnZfDpA?sub_confirmation=1"
@@ -1754,16 +1754,14 @@ SetupTips() => ["Graphics quality: set it to the lowest (Esc > Settings in Roblo
                 "Keep Roblox in a window on your main monitor (not F11). Do not resize it: the bot sets the size.",
                 "Loadouts: 1 for raids, 2 for Infinity or Dimension, 3 for Speed Raid - or turn Loadouts off in Modes."]
 
-; 07.12 (user): AD Bot is free. On every start, until the player presses "I subscribed", a card asks to subscribe to
-; the Samogub channel. Nothing is locked and nothing is checked: "Close" unlocks 15 s after the card shows (the same wait for
-; everyone), "I subscribed" unlocks 4 s after "Open the channel" and stops the card for good. The browser opens only on the button.
+; Close becomes available after SUB_WAIT. Confirmation requires a local OCR match.
 DrawSub() {
     global hits, subShownAt
     if !subShownAt {
         subShownAt := A_TickCount
         if uiShotFile = "" {
             SetTimer(SubTick, 1000)                       ; redraws the countdown on "Close"
-            SetTimer(SubWatch, 1000)                      ; 12.12 (user): many open the channel themselves, not with the button - watch from the start
+            SetTimer(SubWatch, -1)  ; first scan directly after drawing the card
         }
     }
     keep := []
@@ -1784,7 +1782,7 @@ DrawSub() {
     ready := subVerified
     left := Ceil((SUB_WAIT - (A_TickCount - subShownAt)) / 1000)
     by := y + h - 110
-    TxP(ready ? "Thank you! Press 'I subscribed' and this card will not show again." : !opened ? "Already subscribed? Open the channel page (button or your own browser) - the bot checks it there." : "Subscribed? Wait up to a minute - the bot checks the channel page by itself.", "ui", 12, C.idle, x + 36, by - 36, w - 72, 22)
+    TxP(ready ? "Thank you! Press 'I subscribed' and this card will not show again." : "Checking automatically. Keep the top of @Samogub open in your browser.", "ui", 12, C.idle, x + 36, by - 36, w - 72, 22)
     bw := (w - 72 - 2 * 14) // 3
     Btn(x + 36, by, bw, 48, "Open the channel", "sub_open", SubOpen, !opened, Chr(0xE8A7))
     ; 08.12 (user): subscribed but the bot cannot see it - Samogub gives a code on Discord
@@ -1808,22 +1806,54 @@ SubOpen(*) {
     global subOpenedAt
     OpenWeb(SUB_URL)
     subOpenedAt := A_TickCount
-    SetTimer(SubWatch, 1000)
+    SetTimer(SubWatch, -1)
     SetTimer(SubFront, 500)
     UiRender(true)
 }
 
 ; every 2 s after "Open the channel" (max 10 min): find the browser window on the Samogub channel, read its upper part
+SubButtonText(s, standalone := false) {
+    ; Keep word boundaries for Latin text. Only compact scripts whose OCR inserts spaces.
+    s := RegExReplace(s, "[\x{200B}-\x{200F}\x{FEFF}]", "")
+    s := RegExReplace(s, "[\s\x{00A0}]+", " ")
+    s := Trim(s)
+    static noLabels := "Abonner|Tilaa|Odoberať|Naroči se|Pretplati se|Прати|Абониране|Langgan|הרשמה למינוי|اشتراک|Prenumeruoti|Abonēt|Telli|Subscriu-te|Harpidetu|Gerast áskrifandi|订阅|訂閱|チャンネル登録|구독|Đăng ký|ติดตาม|اشتراك|सदस्यता लें|Abonează-te|Feliratkozás|Εγγραφή|Langganan|Berlangganan|Se inscrever|Suscribirme|Odebírat"
+    static yesLabels := "Abonnerer|Tilattu|Odoberáte|Naročeni|Pretplaćeni ste|Пратите|Имате абонамент|נרשמת|مشترک شدید|Prenumeruojate|Abonēts|Tellitud|Subscrit|Harpidetuta|Í áskrift|Sudah subscribe|Telah melanggan|Ви підписані|Ви підписалися|Ви підписались|Вы подписаны|Вы подписались|Suscrita|Inscrita|Odebíráno|Odebíráte"
+    if RegExMatch(s, "i)^(?:" noLabels ")$") || RegExMatch(StrReplace(s, " "), "^(未订阅|未訂閱|チャンネル登録する|구독하기)$")
+        return -1
+    if RegExMatch(s, "i)^(?:" yesLabels ")$") || RegExMatch(StrReplace(s, " "), "^(已訂閱|已订阅|登録済み|구독중)$")
+        return 1
+    if standalone {
+        if RegExMatch(s, "i)^(?:" SubStr(SUB_NOT_RE, 3) ")$")
+            return -1
+        return RegExMatch(s, "i)^(?:" SubStr(SUB_DONE_RE, 3) ")$") ? 1 : 0
+    }
+    ; English OCR may substitute Latin glyphs or lose accents. Match whole labels only.
+    if RegExMatch(s, "i)^(?:S.?abonner|Abone [o0][l1]|Odeb[ií]rat|Aboneaz[aäă]-te|Feliratkoz[aåá]s|Odoberat'?|Naro[čécö]i se|D[aä]ng k[yý]|Abon[eé]t|Gerast [aå]skri ?fandi|noa(?:nn|r1k1)caTbc[qr]|Iliannca(?:[n.u]+qcq|Tk10R)|npaTH|A60HHpaHe)$")
+        return -1
+    if RegExMatch(s, "i)^(?:Odeb[ií]r[aåá]no|Odober[aåá]te|Naro[čécö]eni|Pretpla[ćéc]eni ste|Abon[eé]ts|[ií] [aå]skrift|D[aä] d[aä]ng k[yý]|Bbl noannca(?:H|l-l)bl|Abone alundu|npaTHTe|VIMaTe a60HaMeHT|A bonat)$")
+        return 1
+    if RegExMatch(StrReplace(s, " "), "未订阅|未訂閱|チャンネル登録する|구독하기")
+        return -1
+    if RegExMatch(s, SUB_NOT_RE "|\b(Se inscrever|Suscribirme|Iscriviti|Odebírat)\b|チャンネル登録する|구독하기|未订阅|未訂閱|Не подписан|Не підписан|Not (?:yet )?subscr[il1]bed|Не підписалися|Не подписались|Chưa đăng ký|Non sei iscritto|No estás suscrito|Não está inscrito|Nicht abonniert|Non abonné|No suscrit[oa]|Não inscrit[oa]|Nie subskrybujesz|Non iscritt[oa]|غير مشترك")
+        return -1
+    ; English Windows OCR reading the Ukrainian "Ви підписалися" with a dropdown.
+    if RegExMatch(s, "i)(?:^|\s)[BВ][HИN]\s+[nп][iіl1][aдg][a-zа-яі0-9]{2,5}[cс][aа][nл][uиmn][cс][qяr](?:\s|$)")
+        return 1
+    if RegExMatch(s, SUB_DONE_RE "|\b(Subscr[il1]bed|Suscrita|Inscrita|Odebíráno|Odebíráte)\b|Ви підписалися|Вы подписались")
+        return 1
+    return RegExMatch(StrReplace(s, " "), "已訂閱|已订阅|登録済み|구독중") ? 1 : 0
+}
+
 SubWatch() {
     global subVerified
-    static pillHits := 0
     ; 12.12: runs from the moment the card shows (the channel may be opened in the player's own browser) until it is closed
     if subDone || subClosed || subVerified {
         SetTimer(SubWatch, 0)
         return
     }
-    static ytAt := 0
-    win := 0, best := 0, yt := 0, bestYt := 0
+    SetTimer(SubWatch, 1000)  ; same timer, including when no browser is open yet
+    win := 0, best := 0, channelTitle := ""
     for h in WinGetList() {
         t := ""
         try t := WinGetTitle("ahk_id " h)
@@ -1841,20 +1871,16 @@ SubWatch() {
         try WinGetPos(, , &w1, &h1, "ahk_id " h)
         catch
             continue
-        if chan && w1 * h1 > best
-            win := h, best := w1 * h1
-        else if !chan && w1 * h1 > bestYt
-            yt := h, bestYt := w1 * h1
+        score := w1 * h1 + (WinActive("ahk_id " h) ? 1000000000 : 0) + (chan ? 100000000 : 0)
+        if score > best
+            win := h, best := score, channelTitle := t
     }
-    other := false                                         ; a YouTube page without "Samogub" in its title (a video, the home page)
-    if !win && yt && A_TickCount - ytAt >= 3000            ; read every 3 s only: most of these pages are not ours
-        win := yt, other := true, ytAt := A_TickCount
-    static diagAt := 0                                     ; 09.12 (player zhng: subscribed, not seen): one diagnostic line + picture every 15 s
+    static diagAt := 0
     diag := A_TickCount - diagAt > 15000
     if diag
         diagAt := A_TickCount
     if !win {
-        if diag && subOpenedAt
+        if diag
             Log("sub check: no visible browser window with 'Samogub' and 'YouTube' in its title")
         return
     }
@@ -1863,132 +1889,126 @@ SubWatch() {
         return
     if ww < 200 || wh < 200
         return
-    ; 08.12 (user: "subscribed, but the bot does not react"; most PCs have only the English OCR, so "Вы подписаны" was not read).
-    ; Three checks on one picture of the browser window (PrintWindow: other windows over it do not matter), once a second:
-    ; 1) the words, in many languages (Cyrillic also as the English OCR spells it); 2) the not-yet words veto everything;
-    ; 3) the colour of the button under "@Samogub": white / black pill = Subscribe, grey pill = Subscribed - works in any language.
-    hh := Integer(wh * 0.7), txt := "", lines := []
-    try FileDelete OCR2_OUT
+    hh := Integer(wh * 0.7), txt := ""
     ; 08.12: some browsers give PrintWindow an all-black picture - then the screen itself is read, only while the browser is in front
     px := WinPixels(win, ww, hh)
     scr := !px || PixBlack(px, ww, hh)
-    if scr {
-        if !WinActive("ahk_id " win)
+    if scr && !WinActive("ahk_id " win)
+        return
+    ; Alternate language on retries: Windows display language and YouTube may differ.
+    static attempts := 0, scanWindow := 0
+    if scanWindow != win
+        attempts := 0, scanWindow := win
+    attempts += 1
+    ; Retry at native resolution as well as enlarged, within the OCR bitmap limit.
+    maxScale := Min(3, Max(1, 4096 // Max(ww, hh)))
+    scanScale := Mod(attempts, 4) = 0 ? 1 : Mod(attempts, 4) = 2 ? maxScale : Min(2, maxScale)
+    ; Isolate browser data from gameplay OCR and other running copies.
+    base := A_Temp "\adsub_" DllCall("GetCurrentProcessId") "_" A_TickCount
+    img := base ".png", out := base ".txt"
+    try {
+        if SaveRegion(img, scr ? wx : 0, scr ? wy : 0, ww, hh, scr ? 0 : win) != 0
             return
-        px := WinPixels(win, ww, hh, wx, wy, true)
-    }
-    if SaveRegion(OCR2_IN, scr ? wx : 0, scr ? wy : 0, ww, hh, scr ? 0 : win) != 0
+        probe := RegExMatch(channelTitle, "i)^\s*(\(\d+\)\s*)?Samogub(?:\s*[-–—|]|$)") && Mod(attempts, 2)
+        OcrCall(img, out, (probe ? "-ChannelWindow " win " " : "") "-Scale " scanScale " -Lines -SubAttempt " attempts)
+        txt := FileRead(out, "UTF-8")
+        if subDone || subClosed || subVerified || WinGetTitle("ahk_id " win) != channelTitle
+            return
+    } catch {
         return
-    OcrCall(OCR2_IN, OCR2_OUT, "-Scale 2 -Lines -UserLang")   ; 12.12 (player saulist, Chrome): at scale 1 the bold "Subscribed" on the grey pill was not read
-    try txt := FileRead(OCR2_OUT, "UTF-8")
-    ; 12.12 (player on Opera GX: subscribed, Open pressed, not seen): a screen picture also holds the bot window when it is over the
-    ; browser - its card says "subscribe to Samogub" (= the not-yet veto). Drop the OCR lines and the button check in its rows.
-    gy0 := -1, gy1 := -1
-    if scr {
-        try {
-            WinGetPos(&gx, &gy, &gw, &gh, "ahk_id " g.Hwnd)
-            if gx < wx + ww && gx + gw > wx && gy < wy + hh && gy + gh > wy && !DllCall("IsIconic", "ptr", g.Hwnd)
-                gy0 := gy - wy, gy1 := gy + gh - wy
-        }
-        if gy1 > 0 {
-            keep := ""
-            for ln in StrSplit(txt, "`n", "`r")
-                if !(RegExMatch(ln, "^(\d+)	", &m) && Integer(m[1]) >= gy0 - 10 && Integer(m[1]) <= gy1)
-                    keep .= ln "`n"
-            txt := keep
-        }
+    } finally {
+        try FileDelete img
+        try FileDelete out
     }
-    handleY := 0, nameY := 0, rows := []
-    for ln in StrSplit(txt, "`n", "`r")
-        if RegExMatch(ln, "^(\d+)	(.*)$", &m) {
-            rows.Push([Integer(m[1]), m[2]])
-            if !handleY && RegExMatch(m[2], "i)@\S*(sam|arn|mog|ogu|gub|ogt)")
-                handleY := Integer(m[1])
-            if !nameY && RegExMatch(m[2], "i)samogub")
-                nameY := Integer(m[1])
-        }
-    if other {                                             ; 13.12: another YouTube page - only a "Subscribed" in the same row as "Samogub" counts
-        ok := false, veto := false
-        for a in rows
-            if RegExMatch(a[2], "i)samogub")
-                for b in rows
-                    if Abs(b[1] - a[1]) <= 22 {
-                        veto := veto || RegExMatch(b[2], SUB_NOT_RE)
-                        ok := ok || RegExMatch(b[2], SUB_DONE_RE)
-                    }
-        if diag && nameY
-            Log("sub check: a YouTube page with Samogub on it, row says " (veto ? "Subscribe" : ok ? "Subscribed" : "nothing"))
-        if ok && !veto {
-            subVerified := true
-            SetTimer(SubWatch, 0)
-            Log("subscribe card: Subscribed next to Samogub on a YouTube page")
-            try WinActivate("ahk_id " g.Hwnd)
-            UiRender(true)
-        }
-        return
-    }
-    notYet := RegExMatch(txt, SUB_NOT_RE)
-    byWords := !notYet && (RegExMatch(txt, SUB_DONE_RE) || RegExMatch(RegExReplace(txt, "[ 	]"), SUB_DONE_RE))   ; Chinese / Japanese OCR puts spaces between the characters ("已 订 阅")
-    ; 13.12: the "@Samogub" handle is small and often not read - then the button is looked for under the big channel name
-    pY := handleY ? handleY : nameY ? nameY + 40 : 0
-    pill := pY && !(gy1 > 0 && pY + 150 > gy0 && pY < gy1) ? SubPill(px, ww, hh, pY) : ""
-    if diag {
-        pn := "?"
-        try pn := WinGetProcessName("ahk_id " win)
-        Log("sub check: " pn " " ww "x" wh ", picture from " (scr ? "the screen" : "the window") ", @Samogub line " (handleY ? "y=" handleY : "not read")
-            . ", words: " (notYet ? "Subscribe" : byWords ? "Subscribed" : "none") ", button: " (pill != "" ? pill : "?") ", text " StrLen(txt) " chars")
-        try FileCopy OCR2_IN, SHOTDIR "sub_check.png", 1    ; goes into Send_Report (the newest pictures)
-    }
-    pillHits := !notYet && pill = "sub" ? pillHits + 1 : 0      ; the colour needs 2 reads in a row (1 s), the words only one
-    if byWords || pillHits >= 2 {
+    dpi := 1
+    try dpi := Max(1, DllCall("User32\GetDpiForWindow", "ptr", win, "uint") / 96)
+    source := "OCR"
+    state := SubPageState(txt, channelTitle, dpi, &source)
+    ; Only the channel header qualifies. A clear negative label vetoes a visual match.
+    static bellWindow := 0, bellAt := 0
+    if state != -1 && RegExMatch(channelTitle, "i)^\s*(\(\d+\)\s*)?Samogub(?:\s*[-–—|]|$)") && RegExMatch(txt, "m)^BELL_MENU\r?$") {
+        if (bellWindow = win && A_TickCount - bellAt < 6000) || state = 1
+            state := 1, source := "bell + menu"
+        else
+            source := "bell pending"
+        bellWindow := win, bellAt := A_TickCount
+    } else
+        bellWindow := 0
+    if RegExMatch(txt, "m)^LANG\t([a-zA-Z0-9-]+)", &lang)
+        source .= " lang=" lang[1]
+    if diag
+        Log("sub check: " ww "x" wh ", state=" state ", source=" source)
+    if state = 1 && !subClosed && !subDone {
         subVerified := true
         SetTimer(SubWatch, 0)
-        Log("subscribe card: the channel page shows Subscribed (" (byWords ? "words" : "button colour") ")")
+        Log("subscribe card: matched via " source)
         try WinActivate("ahk_id " g.Hwnd)
         UiRender(true)
     }
 }
 
-; the Subscribe button under the "@Samogub" line (YouTube 2026 layout: ~55-105 px lower): "sub" = a grey pill (dark theme #272727,
-; light #f2f2f2), "unsub" = a white pill on a dark page (#f1f1f1) or a black pill on a light page (#0f0f0f), "" = not sure
-SubPill(px, w, h, y) {                                    ; 08.12: the pill can sit lower (a description line above it, page zoom): 3 bands
-    for off in [55, 75, 95] {
-        r := SubPillBand(px, w, h, y + off, Min(h - 1, y + off + 50))
-        if r != ""
-            return r
-    }
-    return ""
-}
-
-SubPillBand(px, w, h, y0, y1) {
-    if y1 <= y0 || !px
-        return ""
-    white := 0, black := 0, grey := 0, lgrey := 0, n := 0, sum := 0
-    yy := y0
-    while yy <= y1 {
-        xx := 0
-        while xx < w * 0.6 {
-            c := NumGet(px, (yy * w + xx) * 4, "uint"), r := c >> 16 & 0xFF, g2 := c >> 8 & 0xFF, b := c & 0xFF
-            n++, sum += r + g2 + b
-            if Abs(r - g2) < 12 && Abs(g2 - b) < 12 {           ; neutral greys only (the banner and pictures are coloured)
-                v := (r + g2 + b) // 3
-                if v >= 232 && v <= 246
-                    lgrey++
-                if v >= 225
-                    white++
-                else if v <= 24
-                    black++
-                else if v >= 32 && v <= 58
-                    grey++
+SubPageState(txt, title, dpi, &source := "") {
+    source := "no channel anchor"
+    channel := RegExMatch(title, "i)^\s*(\(\d+\)\s*)?Samogub(?:\s*[-–—|]|$)")
+    if channel {
+        buttonState := 0
+        for line in StrSplit(txt, "`n", "`r") {
+            if !RegExMatch(line, "^BTN\t(.+)$", &button)
+                continue
+            label := Trim(button[1])
+            source := "unmatched browser buttons"
+            if RegExMatch(label, "i)\bSamogub\b") {
+                if RegExMatch(label, "i)\bunsubscribe\b|відписатися|скасувати підписку|отписаться|отменить подписку")
+                    state := 1
+                else
+                    state := SubButtonText(label)
+            } else
+                state := SubButtonText(label, true)
+            if state = -1 {
+                source := "browser button"
+                return -1
             }
-            xx += 2
+            if state = 1
+                buttonState := 1
         }
-        yy += 2
+        if buttonState {
+            source := "browser button"
+            return 1
+        }
     }
-    dark := sum / Max(1, n) / 3 < 110
-    if dark
-        return white > 350 ? "unsub" : grey > 350 ? "sub" : ""
-    return black > 350 ? "unsub" : lgrey > 350 ? "sub" : ""
+    rows := [], handleY := 0, nameY := 0
+    for ln in StrSplit(txt, "`n", "`r") {
+        if !RegExMatch(ln, "^(\d+)\t(.+)$", &m)
+            continue
+        y := Integer(m[1]), label := Trim(m[2])
+        if RegExMatch(label, "i)people who farm|subscribed to the channel|subscribe to Samogub on YouTube|^I subscribed$|bot does not see|checking the subscription button|ask Samogub on Discord")
+            continue
+        if y < 70 * dpi || RegExMatch(label, "i)https?://|youtube\s*\.\s*com|samogub\s*[-–—|]\s*youtube")
+            continue
+        if !handleY && RegExMatch(label, "i)(^|\s)@\s*sa(m|rn)[o0]gub(?![\w.-])")
+            handleY := y
+        if !nameY && RegExMatch(label, "i)^sa(m|rn)[o0]gub(?=\s|$)")
+            nameY := y
+        rows.Push([y, label])
+    }
+    channel := RegExMatch(title, "i)^\s*(\(\d+\)\s*)?Samogub(?:\s*[-–—|]|$)")
+    anchor := handleY ? handleY : nameY
+    if !anchor
+        return 0
+    source := handleY ? "OCR handle" : "OCR name"
+    ; A video needs the creator and button on the same row.
+    span := channel ? (handleY ? 230 : 290) : 22
+    found := false
+    for row in rows {
+        if row[1] < anchor - 22 * dpi || row[1] > anchor + span * dpi
+            continue
+        state := SubButtonText(row[2])
+        if state = -1
+            return -1
+        if state = 1
+            found := true
+    }
+    return found ? 1 : 0
 }
 
 WinPixels(win, w, h, sx := 0, sy := 0, screen := false) {   ; the window's own picture as BGRA, top-down (screen: from the screen at sx, sy)

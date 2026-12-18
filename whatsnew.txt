@@ -1,2 +1,2 @@
-version 0.4.6h
-~ Interface | Minor interface fixes
+version 0.4.6i
+~ YouTube | Automatic subscription checks now recognize the bell and support more languages.
