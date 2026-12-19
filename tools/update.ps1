@@ -2,7 +2,7 @@
 # The player's files stay: raid.ini, logs, screenshots, recorded runs (dimension\ only gets runs it does not have yet), runs\.
 # Exit code: 0 = done, 2 = done but some files were in use (copied next time), 1 = failed (nothing important changed).
 # 14.11: the loading screen of the bot reads -Prog ("stage|text": download|<MB>, unpack, install, done, fail|<why>).
-param([string]$Dir, [string]$Repo = "Samogub/AD-bot", [string]$Prog = (Join-Path $env:TEMP "adbot_update_progress.txt"))
+param([string]$Dir, [string]$Repo = "OMcGil/AD-bot", [string]$Prog = (Join-Path $env:TEMP "adbot_update_progress.txt"))
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"                  # PowerShell 5.1 is many times slower while it draws its own progress bar
 $log = Join-Path $env:TEMP "adbot_update.log"
