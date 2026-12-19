@@ -118,7 +118,7 @@ DimCardsStart() {
         }
         if !crPendingAt {
             Log("  Extreme: crystal card not found on the results")
-            WebhookXdimWin(rwShot)
+
         }
     }
     found := false
@@ -286,7 +286,7 @@ RaidEndTick() {
     }
     if raidEndShots = 2 {
         Log("raid: no RAID RESULTS screen matched - the end screen goes to the webhook")
-        WebhookRaidWin(RaidTitle(), 0, 0)
+
     } else
         Screenshot("raid_end")
 }
