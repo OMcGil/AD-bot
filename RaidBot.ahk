@@ -414,7 +414,6 @@ if A_Args.Length && A_Args[1] = "fight"                 ; тест бою: ли�
 #Include rewards.ahk
 #Include raid_every.ahk
 #Include summary.ahk
-#Include webhook.ahk
 #Include watch.ahk
 
 #HotIf !updBusy                     ; 14.11: no Start / Stop / Restart while the update copies files (update.ahk)
