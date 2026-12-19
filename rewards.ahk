@@ -93,7 +93,7 @@ RewardCards(kind) {
     Log(title ": gems " (gems ? gems : "?") ", tokens " (tokens ? tokens : "?") (snow ? ", snowflakes " snow : "")
         . (gems && tokens ? "" : " (a card or number was not found - see the shot)"))
     if kind = "raid"
-        WebhookRaidWin(title, gems, tokens, false, snow)              ; the rewards are still on the screen
+
     return true
 }
 
@@ -101,8 +101,7 @@ RewardCards(kind) {
 DimCardsStart() {
     global rwPendingAt, rwXdim, rwShot, rwCrys, rwGemsX, crPendingAt
     rwXdim := DimKind() = "xdim", rwShot := "", rwCrys := 0, rwGemsX := 0
-    if rwXdim && cfg["hookWins"] = "1" && WebhookOk(WebhookUrl())
-        rwShot := Screenshot("xdim_win")                 ; now, while the rewards are on the screen (RETRY comes before the OCR answer)
+
     ; 17.11 (shot 10:54): Extreme gives red crystals (card with the number at its bottom-left), not gems. The number area is saved
     ; now, the OCR runs in the background like the Dimension gems (the old read here waited for the OCR and held RETRY up)
     if rwXdim {
@@ -225,11 +224,11 @@ CrystalPoll() {
             Log("Extreme: crystals " rwCrys)
         } else
             Log("  Extreme: crystal number not read")
-        WebhookXdimWin(rwShot)
+
     } else if A_TickCount - crPendingAt > 20000 {
         soft := false, crPendingAt := 0
         Log("  Extreme: crystal number OCR gave no answer in 20 s")
-        WebhookXdimWin(rwShot)
+
     }
 }
 
