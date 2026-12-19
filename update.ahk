@@ -4,7 +4,7 @@
 ; bot folder (raid.ini, logs, screenshots and recorded runs stay), then the bot starts again.
 ; No build.txt (the author's working copies) = no check, no button: they must never be overwritten from GitHub.
 
-UPD_REPO := "Samogub/AD-bot"
+UPD_REPO := "OMcGil/AD-bot"
 updRemote := "", updBusy := false
 
 BuildLocal() {
