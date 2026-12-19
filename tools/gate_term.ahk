@@ -6,7 +6,7 @@
 ; (its intro) and closes the AD Bot.  Args: <bot pid> <botId>.
 ; The code is never in this file: the server checks it.
 SetWorkingDir A_ScriptDir "\.."
-GATE_URL := "https://arifureta-license.adbot-stats.workers.dev"   ; the license Worker
+GATE_URL := ""   ; the license Worker
 INI := A_WorkingDir "\raid.ini"
 BOT_PID := A_Args.Length >= 1 ? Integer(A_Args[1]) : 0
 BOT_ID := A_Args.Length >= 2 ? A_Args[2] : IniRead(INI, "ui", "botId", "")
