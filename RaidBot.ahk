@@ -1067,7 +1067,6 @@ Start() {
     PlaceId()                                             ; поки гра запущена - запам'ятовуємо, куди перезаходити
     OcrServer()                                         ; OCR-сервер вантажиться заздалегідь
     running := true
-    WebhookPost("**AD Bot** " FormatTime(, "HH:mm") " - started")
     WatchdogStart()                                       ; watch.ahk: restarts the bot if it dies or blocks
     PaintRun()
     Layout()
@@ -1091,8 +1090,7 @@ Stop(showSummary := true) {
     if was {
         SessEnd()
         Log(SessLogLine())
-        WebhookPost("**AD Bot** " FormatTime(, "HH:mm") " - stopped. " SessLogLine(), WebhookOk(WebhookUrl()) ? SummaryFile() : "")   ; 20.11: + the Session card
-        try StatsSendNow()                                ; 06.12: the session's counters go to the stats site now
+
     }
     DllCall("SetThreadExecutionState", "uint", 0x80000000)
     PaintRun()
@@ -1337,7 +1335,6 @@ Log(text) {
         day := today
     }
     ProblemWatch(text)
-    WebhookLog(text)                                      ; Discord webhook (if set): problems / restarts at once
     UiLogPush(text)
     try FileAppend FormatTime(, "dd.MM HH:mm:ss") "." Format("{:03}", A_MSec) "  " text "`n", LOGFILE, "UTF-8"
 }
