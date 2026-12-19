@@ -129,7 +129,7 @@ Heartbeat() {
     }
     if running && busySince && A_TickCount - busySince > 1200000 {   ; one Tick step for 20 min: stuck inside the bot
         Log("ERROR: the bot hung inside one step for 20 min (status: " lastStatus ") - starting the bot again")
-        WebhookPost("**AD Bot** " FormatTime(, "HH:mm") " - the bot hung for 20 min, starting it again")
+
         try Run('"' A_AhkPath '" "' A_ScriptFullPath '" start')   ; #SingleInstance: the new copy replaces this one
     }
 }
