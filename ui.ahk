@@ -2847,12 +2847,7 @@ DrawSidebar2() {
         Tx("UPDATE", "ui", 14, 1, "06210F", 12, y + 10, 166, 36, 1)
         Hit(12, y + 10, 166, 36, "update", UpdateRun)
     }
-    if GateShow() {                                      ; 13.12 (user): the secret button after 50 h (tools\gate_term.ahk)
-        gy := y + (UpdateAvail() ? 56 : 10), hot := IsHot("gate")
-        FillRR(12, gy, 166, 36, 10, "1A0E08", hot ? 255 : 200)
-        Tx(GateInstalled() ? "ARIFURETA" : "SIGNAL 0", "mono", 12, 1, hot ? "FFB070" : "E2965C", 12, gy, 166, 36, 1)
-        Hit(12, gy, 166, 36, "gate", GateOpen)
-    }
+
     NavItem2("setup", "Setup", SetupFails() ? 0xE7BA : 0xE73E, GH - 18 - 40 - 84, curPage = "setup", SetPage.Bind("setup"), SetupFails())
     NavMusic()                                           ; 08.12 (user): music on / off next to Sound (was only in Settings)
     NavItem2("sound", "Sound", cfg["sfx"] = "1" ? 0xE767 : 0xE74F, GH - 18 - 40, false, FlipKey.Bind("sfx"), 0, "sfx")
