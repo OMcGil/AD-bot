@@ -5,7 +5,7 @@
 ; Problems, Roblox restarts and errors go out at once (at most one post a minute for the same kind of line).
 ; curl.exe (Windows 10 1803+) runs in the background: the bot never waits for Discord, a failed post is only lost.
 
-WebhookUrl() => Trim(IniRead(INI, "raid", "webhook", ""))
+WebhookUrl() => ""
 WebhookOk(url) => RegExMatch(url, "i)^https://(\w+\.)?discord(app)?\.com/api/webhooks/\d+/[\w-]+$")
 
 WebhookPost(text, file := "") => WebhookSend('{"username":"AD Bot","content":"' JsonEsc(SubStr(text, 1, 1900)) '"}', file)
