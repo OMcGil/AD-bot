@@ -3263,7 +3263,7 @@ PageHelp() {
     last := HelpState().last
     if last != ""
         ConnStatus(x + 20, y + 150, iw, last, InStr(last, "Sent") ? "3DD68C" : "F5B942")
-    Btn(x + 20, y + ch - 64, 260, 44, "Send a report", "help_send", SendReportDlg, true)
+
     Btn(x + 290, y + ch - 64, 220, 44, "Only make the zip", "help_zip", MakeReportZipOnly)
     TxP("Only make the zip: the file AD-Bot-report-v" APP_VERSION ".zip appears in the bot folder - nothing is sent.", "ui", 11, C.dim, CX + 4, CY + ch + 12, CWD - 8, 20)
 }
@@ -3273,7 +3273,7 @@ HelpState() {
     static s := {last: ""}
     return s
 }
-HelpUrl() => "https://adbot-report.adbot-stats.workers.dev/report"
+
 HelpKinds() => ["Won't enter raid / dimension", "Gets stuck in a run", "Stops or crashes", "Lobby / menus", "Recorder", "Auto-Roll", "Other"]
 
 MakeReportZipOnly(*) {
@@ -3475,7 +3475,7 @@ RecRows(file) {
 }
 
 ; 13.12 (user): the secret terminal. Shown after 50 h of farming (the server counts the hourly stats pings). After the install the button says ARIFURETA and switches to it.
-GateUrl() => "https://arifureta-license.adbot-stats.workers.dev"                                       ; the license Worker; also GATE_URL in tools\gate_term.ahk
+GateUrl() => ""                                       ; the license Worker; also GATE_URL in tools\gate_term.ahk
 GateInstalled() => (p := IniRead(INI, "gate", "installed", "")) != "" && FileExist(p)
 GateShow() => IniRead(INI, "gate", "eligible", "0") = "1" || GateInstalled()
 GateCheck() {                                            ; hourly: may the button show? (no URL yet = nothing)
